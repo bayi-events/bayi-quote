@@ -423,6 +423,336 @@
           <div class="col-span-2">
             <label class="block font-semibold text-gray-700 mb-1">數量</label>
             <input type="number" id="ot-qty" min="1" value="1" class="w-full px-2 py-2 text-sm text-center border border-gray-300 rounded-lg" />
+     n id="step-2" class="step-pane hidden p-3.5 space-y-4">
+      <!-- 已選器材精簡摘要 -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-[#4A0404]" id="step2-summary-label">已選器材摘要</span>
+          <button type="button" onclick="goStep(1)" class="text-xs font-semibold text-[#6D0C0C] underline cursor-pointer">修改數量</button>
+        </div>
+        <div id="step2-summary-pills" class="mt-2 flex flex-wrap gap-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- 1. 聯絡與活動基本資料 -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A0404] border-b border-gray-100 pb-2">1. 聯絡與活動基本資料</h2>
+
+        <div class="grid grid-cols-1 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">公司／單位名稱（選填）</label>
+            <input type="text" id="f-company" oninput="syncForm()" placeholder="例：OO製作有限公司／個人活動" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">聯絡人 <span class="text-red-600">*</span></label>
+              <input type="text" id="f-contact" oninput="syncForm()" placeholder="必填" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">聯絡電話 <span class="text-red-600">*</span></label>
+              <input type="tel" id="f-phone" oninput="syncForm()" placeholder="09xx-xxx-xxx" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">活動名稱（選填）</label>
+            <input type="text" id="f-eventName" oninput="syncForm()" placeholder="例：耶誕園遊會／社區市集" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">活動地點／地址 <span class="text-red-600">*</span></label>
+            <input type="text" id="f-location" oninput="syncForm()" placeholder="例：大安森林公園（請填完整地址或地標）" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-gray-700">進場日期與時間 <span class="text-red-600">*</span></label>
+                <span id="preview-setup-dt" class="text-[11px] font-semibold text-[#4A0404]"></span>
+              </div>
+              <input type="datetime-local" id="f-setupDt" oninput="syncForm()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-gray-700">撤場日期與時間 <span class="text-red-600">*</span></label>
+                <span id="preview-teardown-dt" class="text-[11px] font-semibold text-[#4A0404]"></span>
+              </div>
+              <input type="datetime-local" id="f-teardownDt" oninput="syncForm()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Truss結構 客製需求 -->
+      <section id="truss-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#4A0404]">2. Truss結構 客製需求（選填）</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">填寫口字框<strong>外徑</strong>尺寸，系統將自動依標準格式排版（可新增多筆）。</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">用途說明</label>
+            <div class="flex flex-wrap gap-1.5 mb-1.5">
+              <button type="button" onclick="setTrussPurpose('主視覺背板')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">主視覺背板</button>
+              <button type="button" onclick="setTrussPurpose('投影幕')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">投影幕</button>
+              <button type="button" onclick="setTrussPurpose('入口拱門')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">入口拱門</button>
+              <button type="button" onclick="setTrussPurpose('其他')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">其他</button>
+            </div>
+            <input type="text" id="tr-purpose" placeholder="例：投影幕" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">寬 W(cm) 外徑</label>
+              <input type="number" id="tr-w" min="0" placeholder="682" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">高 H(cm) 外徑</label>
+              <input type="number" id="tr-h" min="0" placeholder="402" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">後延伸(cm)</label>
+              <input type="number" id="tr-ext" min="0" placeholder="選填" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">前腳高(cm)</label>
+              <input type="number" id="tr-front" min="0" placeholder="200" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">後腳高(cm)</label>
+              <input type="number" id="tr-back" min="0" placeholder="200" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <button type="button" onclick="addTrussItem()" class="w-full py-2 rounded-lg border border-[#4A0404] text-[#4A0404] font-bold hover:bg-[#4A0404] hover:text-[#FFD700] transition cursor-pointer">
+            ＋ 加入 Truss 需求
+          </button>
+        </div>
+
+        <div id="truss-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- 3. 舞台平台 客製需求 -->
+      <section id="stage-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#4A0404]">3. 舞台平台 客製需求（選填）</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">填寫尺寸並選擇地毯樣式，可新增多筆舞台需求。</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">寬 W(cm)</label>
+              <input type="number" id="st-w" min="0" placeholder="630" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">深 D(cm)</label>
+              <input type="number" id="st-d" min="0" placeholder="360" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">高 H(cm)</label>
+              <input type="number" id="st-h" min="0" placeholder="8" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1.5">地毯選項</label>
+            <div id="stage-carpet-pills" class="flex flex-wrap gap-1.5">
+              <!-- 由 JS 動態產生 -->
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+            <input type="checkbox" id="st-filter" class="rounded text-[#4A0404] focus:ring-[#4A0404]" />
+            舞台板需篩選
+          </label>
+
+          <button type="button" onclick="addStageItem()" class="w-full py-2 rounded-lg border border-[#4A0404] text-[#4A0404] font-bold hover:bg-[#4A0404] hover:text-[#FFD700] transition cursor-pointer">
+            ＋ 加入舞台需求
+          </button>
+        </div>
+
+        <div id="stage-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- 4. 音響／燈光／其他客製需求 & 現場環境備註 -->
+      <section id="other-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A0404]">4. 音響／燈光／其他客製需求與現場備註</h2>
+
+        <div class="grid grid-cols-12 gap-2 items-end text-xs">
+          <div class="col-span-6">
+            <label class="block font-semibold text-gray-700 mb-1">品名／需求內容</label>
+            <input type="text" id="ot-name" placeholder="例：踩街音響" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-gray-700 mb-1">數量</label>
+            <input type="number" id="ot-qty" min="1" value="1" class="w-full px-2 py-2 text-sm text-center border border-gray-300 rounded-lg" />
+     n id="step-2" class="step-pane hidden p-3.5 space-y-4">
+      <!-- 已選器材精簡摘要 -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-[#4A0404]" id="step2-summary-label">已選器材摘要</span>
+          <button type="button" onclick="goStep(1)" class="text-xs font-semibold text-[#6D0C0C] underline cursor-pointer">修改數量</button>
+        </div>
+        <div id="step2-summary-pills" class="mt-2 flex flex-wrap gap-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- 1. 聯絡與活動基本資料 -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A0404] border-b border-gray-100 pb-2">1. 聯絡與活動基本資料</h2>
+
+        <div class="grid grid-cols-1 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">公司／單位名稱（選填）</label>
+            <input type="text" id="f-company" oninput="syncForm()" placeholder="例：OO製作有限公司／個人活動" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">聯絡人 <span class="text-red-600">*</span></label>
+              <input type="text" id="f-contact" oninput="syncForm()" placeholder="必填" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">聯絡電話 <span class="text-red-600">*</span></label>
+              <input type="tel" id="f-phone" oninput="syncForm()" placeholder="09xx-xxx-xxx" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">活動名稱（選填）</label>
+            <input type="text" id="f-eventName" oninput="syncForm()" placeholder="例：耶誕園遊會／社區市集" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">活動地點／地址 <span class="text-red-600">*</span></label>
+            <input type="text" id="f-location" oninput="syncForm()" placeholder="例：大安森林公園（請填完整地址或地標）" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-gray-700">進場日期與時間 <span class="text-red-600">*</span></label>
+                <span id="preview-setup-dt" class="text-[11px] font-semibold text-[#4A0404]"></span>
+              </div>
+              <input type="datetime-local" id="f-setupDt" oninput="syncForm()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-gray-700">撤場日期與時間 <span class="text-red-600">*</span></label>
+                <span id="preview-teardown-dt" class="text-[11px] font-semibold text-[#4A0404]"></span>
+              </div>
+              <input type="datetime-local" id="f-teardownDt" oninput="syncForm()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4A0404]" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Truss結構 客製需求 -->
+      <section id="truss-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#4A0404]">2. Truss結構 客製需求（選填）</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">填寫口字框<strong>外徑</strong>尺寸，系統將自動依標準格式排版（可新增多筆）。</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">用途說明</label>
+            <div class="flex flex-wrap gap-1.5 mb-1.5">
+              <button type="button" onclick="setTrussPurpose('主視覺背板')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">主視覺背板</button>
+              <button type="button" onclick="setTrussPurpose('投影幕')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">投影幕</button>
+              <button type="button" onclick="setTrussPurpose('入口拱門')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">入口拱門</button>
+              <button type="button" onclick="setTrussPurpose('其他')" class="px-2 py-1 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer">其他</button>
+            </div>
+            <input type="text" id="tr-purpose" placeholder="例：投影幕" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">寬 W(cm) 外徑</label>
+              <input type="number" id="tr-w" min="0" placeholder="682" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">高 H(cm) 外徑</label>
+              <input type="number" id="tr-h" min="0" placeholder="402" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">後延伸(cm)</label>
+              <input type="number" id="tr-ext" min="0" placeholder="選填" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">前腳高(cm)</label>
+              <input type="number" id="tr-front" min="0" placeholder="200" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">後腳高(cm)</label>
+              <input type="number" id="tr-back" min="0" placeholder="200" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <button type="button" onclick="addTrussItem()" class="w-full py-2 rounded-lg border border-[#4A0404] text-[#4A0404] font-bold hover:bg-[#4A0404] hover:text-[#FFD700] transition cursor-pointer">
+            ＋ 加入 Truss 需求
+          </button>
+        </div>
+
+        <div id="truss-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- 3. 舞台平台 客製需求 -->
+      <section id="stage-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#4A0404]">3. 舞台平台 客製需求（選填）</h2>
+          <p class="text-[11px] text-gray-500 mt-0.5">填寫尺寸並選擇地毯樣式，可新增多筆舞台需求。</p>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">寬 W(cm)</label>
+              <input type="number" id="st-w" min="0" placeholder="630" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">深 D(cm)</label>
+              <input type="number" id="st-d" min="0" placeholder="360" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">高 H(cm)</label>
+              <input type="number" id="st-h" min="0" placeholder="8" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1.5">地毯選項</label>
+            <div id="stage-carpet-pills" class="flex flex-wrap gap-1.5">
+              <!-- 由 JS 動態產生 -->
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+            <input type="checkbox" id="st-filter" class="rounded text-[#4A0404] focus:ring-[#4A0404]" />
+            舞台板需篩選
+          </label>
+
+          <button type="button" onclick="addStageItem()" class="w-full py-2 rounded-lg border border-[#4A0404] text-[#4A0404] font-bold hover:bg-[#4A0404] hover:text-[#FFD700] transition cursor-pointer">
+            ＋ 加入舞台需求
+          </button>
+        </div>
+
+        <div id="stage-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- 4. 音響／燈光／其他客製需求 & 現場環境備註 -->
+      <section id="other-builder" class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#4A0404]">4. 音響／燈光／其他客製需求與現場備註</h2>
+
+        <div class="grid grid-cols-12 gap-2 items-end text-xs">
+          <div class="col-span-6">
+            <label class="block font-semibold text-gray-700 mb-1">品名／需求內容</label>
+            <input type="text" id="ot-name" placeholder="例：踩街音響" class="w-full px-2.5 py-2 text-sm border border-gray-300 rounded-lg" />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-gray-700 mb-1">數量</label>
+            <input type="number" id="ot-qty" min="1" value="1" class="w-full px-2 py-2 text-sm text-center border border-gray-300 rounded-lg" />
           </div>
           <div class="col-span-2">
             <label class="block font-semibold text-gray-700 mb-1">單位</label>
