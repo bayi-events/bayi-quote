@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6b1d2f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <title>八毅活動整合｜營運管理 App</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
@@ -79,7 +80,7 @@
     .vendor-card { background: #fff; border: 1px solid #d9c3c8; border-radius: 10px; padding: 14px 10px; cursor: pointer; text-align: center; font-weight: bold; font-size: 13px; color: #6b1d2f; }
     .vendor-card:active { background: #6b1d2f; color: #fff; }
 
-    /* 全螢幕滿版報價單檢視頁（不用再往下滑） */
+    /* 全螢幕滿版報價單檢視頁 */
     #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
     .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
     .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
@@ -143,7 +144,7 @@
       <div id="reviewList"></div>
     </div>
 
-    <!-- 區塊 B：所有報價單（點廠商直接滿版開啟，不用往下滑） -->
+    <!-- 區塊 B：所有報價單 -->
     <div id="sectionQuotes" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <p style="margin:0; font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟報價單</b>。</p>
@@ -215,7 +216,7 @@
     </div>
   </div>
 
-  <!-- 3. 全螢幕滿版報價單檢視頁（點任何廠商立刻跳出） -->
+  <!-- 3. 全螢幕滿版報價單檢視頁 -->
   <div id="fullQuoteModal">
     <div class="modal-header">
       <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
@@ -247,7 +248,6 @@
       "黑金剛摺疊椅": 50
     };
 
-    // 已移除「方格紙」並清理多餘符號
     const SYNCED_VENDORS = [
       "兆捷", "信義房屋", "南揚燈光音響有限公司", "南港北巡順天宮-洪春蓮住持",
       "創夢基地(異地創意)", "唯勝", "天合(廖哥)", "家宏", "川哥", "延安",
@@ -332,7 +332,6 @@
       }
     ];
 
-    // 預設未串接 GAS 時的提示表格
     let allSheets = SYNCED_VENDORS.map(v => ({
       vendor: v,
       sheetName: `${v}_報價單`,
