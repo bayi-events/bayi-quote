@@ -16,7 +16,7 @@
     .user-info { font-size: 13px; color: #f3dce1; margin-right: 8px; }
     .logout-btn { background: #8c273e; color: #ffffff; border: 1px solid #b5455f; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; }
 
-    /* 登入畫面（員工編號） */
+    /* 登入畫面 */
     #loginBox { max-width: 360px; margin: 80px auto; background: #6b1d2f; color: #ffffff; padding: 32px 24px; border-radius: 14px; box-shadow: 0 8px 24px rgba(58,18,27,0.28); text-align: center; }
     #loginBox h2 { margin: 0 0 8px 0; font-size: 22px; }
     #loginBox p { font-size: 13px; color: #f3dce1; margin: 0 0 18px 0; }
@@ -33,13 +33,11 @@
     .nav-btn.active { background: #6b1d2f; color: #ffffff; border-color: #6b1d2f; }
     .nav-btn.full { grid-column: 1 / -1; }
 
-    /* 子分頁（審核中心內紅/綠燈） */
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn { padding: 8px 14px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 13px; }
     .tab-btn.active.pending { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
     .tab-btn.active.approved { background: #15803d; color: #ffffff; border-color: #15803d; }
 
-    /* 卡片與按鈕 */
     .card { background: #ffffff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); border-left: 6px solid #b91c1c; }
     .card.approved { border-left-color: #15803d; }
     .card.inventory { border-left-color: #6b1d2f; }
@@ -75,16 +73,22 @@
     table.acc-table th { background: #6b1d2f; color: #ffffff; padding: 10px 12px; text-align: left; }
     table.acc-table td { padding: 10px 12px; border-bottom: 1px solid #f0e1e4; vertical-align: middle; }
 
-    /* 廠商卡片與類 Excel 預覽 */
+    /* 廠商卡片列表 */
     .vendor-search { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d9c3c8; border-radius: 8px; font-size: 14px; }
-    .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin-bottom: 14px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
-    .vendor-card { background: #fff; border: 1px solid #d9c3c8; border-radius: 8px; padding: 10px 8px; cursor: pointer; text-align: center; font-weight: bold; font-size: 13px; color: #6b1d2f; }
-    .vendor-card:hover, .vendor-card.active { background: #6b1d2f; color: #fff; border-color: #6b1d2f; }
-    .sheet-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 2px solid #6b1d2f; }
-    .sheet-tab-btn { padding: 7px 12px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 6px 6px 0 0; background: #e2e8f0; color: #334155; cursor: pointer; white-space: nowrap; font-size: 12px; font-weight: bold; }
+    .vendor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vendor-card { background: #fff; border: 1px solid #d9c3c8; border-radius: 10px; padding: 14px 10px; cursor: pointer; text-align: center; font-weight: bold; font-size: 13px; color: #6b1d2f; }
+    .vendor-card:active { background: #6b1d2f; color: #fff; }
+
+    /* 全螢幕滿版報價單檢視頁（不用再往下滑） */
+    #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
+    .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .modal-title { font-size: 16px; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sheet-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 0; background: #f7f3f4; border-bottom: 2px solid #6b1d2f; flex-shrink: 0; }
+    .sheet-tab-btn { padding: 8px 14px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 6px 6px 0 0; background: #e2e8f0; color: #334155; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: bold; }
     .sheet-tab-btn.active { background: #fff; color: #6b1d2f; border-color: #6b1d2f; }
-    .excel-preview-wrap { overflow-x: auto; background: #fff; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .excel-table { width: 100%; border-collapse: collapse; font-family: "DFKai-SB", "標楷體", serif; font-size: 14px; color: #000; min-width: 580px; }
+    .modal-body { flex: 1; overflow: auto; padding: 10px; background: #ffffff; }
+    .excel-table { width: 100%; border-collapse: collapse; font-family: "DFKai-SB", "標楷體", serif; font-size: 14px; color: #000; }
     .excel-table td { border: 1px solid #000; padding: 6px 8px; white-space: pre-wrap; font-family: "DFKai-SB", "標楷體", serif; }
     .excel-table tr:first-child td { font-size: 17px; font-weight: bold; text-align: center; background: #f8fafc; }
 
@@ -122,10 +126,9 @@
       </div>
     </header>
 
-    <!-- 2x2 頂部分頁（所有報價單固定在報價審核中心右邊）＋ 打卡 -->
     <div style="margin-top:14px;" class="main-tabs">
       <button class="nav-btn active" id="navReview" onclick="switchSection('review')">📋 報價審核中心</button>
-      <button class="nav-btn" id="navQuotes" onclick="switchSection('quotes')">📑 所有報價單 (<span id="vendorCountBadge">48</span>)</button>
+      <button class="nav-btn" id="navQuotes" onclick="switchSection('quotes')">📑 所有報價單 (<span id="vendorCountBadge">47</span>)</button>
       <button class="nav-btn" id="navInventory" onclick="switchSection('inventory')">📦 庫存部門（料單）</button>
       <button class="nav-btn" id="navAccounting" onclick="switchSection('accounting')">💰 會計部門（總表）</button>
       <button class="nav-btn full" id="navClock" onclick="switchSection('clock')">⏰ 員工上下班打卡</button>
@@ -140,23 +143,17 @@
       <div id="reviewList"></div>
     </div>
 
-    <!-- 區塊 B：所有報價單（已同步 Drive 內 48 家廠商） -->
+    <!-- 區塊 B：所有報價單（點廠商直接滿版開啟，不用往下滑） -->
     <div id="sectionQuotes" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <p style="margin:0; font-size:13px; color:#4a1c27;">已載入 Drive 內 <b>48 家</b>廠商，可搜尋或點選檢視。</p>
-        <button class="btn btn-pdf" onclick="loadSheetsFromGAS()">🔄 同步 GAS</button>
+        <p style="margin:0; font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟報價單</b>。</p>
+        <button class="btn btn-pdf" onclick="loadSheetsFromGAS()">🔄 同步 Google Sheets</button>
       </div>
       <input type="text" class="vendor-search" id="vendorSearchInput" placeholder="輸入廠商名稱篩選..." oninput="renderVendors()" />
       <div id="vendorGrid" class="vendor-grid"></div>
-      <div id="sheetViewer" style="display:none;">
-        <div id="sheetTabs" class="sheet-tabs"></div>
-        <div class="excel-preview-wrap">
-          <table id="excelTable" class="excel-table"></table>
-        </div>
-      </div>
     </div>
 
-    <!-- 區塊 C：庫存部門（料單＋右邊綠/紅字庫存數） -->
+    <!-- 區塊 C：庫存部門 -->
     <div id="sectionInventory" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <p style="margin:0; font-size:13px; color:#4a1c27;">右邊顯示<b>現有庫存</b>（<span style="color:#15803d;font-weight:bold;">綠字＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅字＝不足</span>）。</p>
@@ -165,7 +162,7 @@
       <div id="inventoryList"></div>
     </div>
 
-    <!-- 區塊 D：會計部門（極簡總表） -->
+    <!-- 區塊 D：會計部門 -->
     <div id="sectionAccounting" style="display:none;">
       <div class="summary-bar">
         <div class="stat-box">
@@ -218,7 +215,20 @@
     </div>
   </div>
 
+  <!-- 3. 全螢幕滿版報價單檢視頁（點任何廠商立刻跳出） -->
+  <div id="fullQuoteModal">
+    <div class="modal-header">
+      <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
+      <div class="modal-title" id="modalVendorTitle">廠商報價單</div>
+    </div>
+    <div id="sheetTabs" class="sheet-tabs"></div>
+    <div class="modal-body">
+      <table id="excelTable" class="excel-table"></table>
+    </div>
+  </div>
+
   <script>
+    // 把你的 Google Apps Script Web App 網址貼進引號裡面，即可真正同步所有真實分頁與金額
     const GAS_API_URL = "";
 
     const EMPLOYEES = {
@@ -237,19 +247,19 @@
       "黑金剛摺疊椅": 50
     };
 
-    // 直接從你的 Google Drive 資料夾同步出來的完整 48 家廠商／案件清單
+    // 已移除「方格紙」並清理多餘符號
     const SYNCED_VENDORS = [
       "兆捷", "信義房屋", "南揚燈光音響有限公司", "南港北巡順天宮-洪春蓮住持",
       "創夢基地(異地創意)", "唯勝", "天合(廖哥)", "家宏", "川哥", "延安",
-      "康映(威哥)", "彬哥", "情報王", "捷藝", "方格紙", "日坊",
+      "康映(威哥)", "彬哥", "情報王", "捷藝", "日坊",
       "星瀚娛樂(瓈國際)-柏勳", "星馬", "時浪設計有限公司", "晉德宮",
-      "晉德宮 -客戶報價", "晉德宮 -客戶報價 2", "新店豐哥- 道元道場",
+      "晉德宮 -客戶報價", "晉德宮 -客戶報價 2", "新店豐哥-道元道場",
       "林立昌-巡天府", "樂視野", "永慶房屋-(陳玉女女士)",
       "永慶房屋-台北市文山區景福街58號", "永慶房屋-東京一會館",
       "永慶房屋-高峰社區", "永昌-羅哥", "永順整合行銷(曹大哥)", "汎馬",
-      "沐光", "活力四射 -", "清仔", "潘副總(美帛)", "百聲",
+      "沐光", "活力四射", "清仔", "潘副總(美帛)", "百聲",
       "皇廷整合行銷傳播有限公司", "磐石製作有限公司", "艾思樂(阿斌)",
-      "詠淳(小龜)", "賢哥聯盟", "越界", "鑫創", "陳小姐 -", "音浪",
+      "詠淳(小龜)", "賢哥聯盟", "越界", "鑫創", "陳小姐", "音浪",
       "駿笙", "鴻逸"
     ];
 
@@ -322,14 +332,16 @@
       }
     ];
 
-    // 初始化 48 家廠商分頁（接上 GAS_API_URL 後會自動從 Google Sheets 讀取真實格子內容）
+    // 預設未串接 GAS 時的提示表格
     let allSheets = SYNCED_VENDORS.map(v => ({
       vendor: v,
       sheetName: `${v}_報價單`,
       rows: [
         ["八毅活動整合 報價單", "", "", "", ""],
-        ["廠商名稱", v, "狀態", "已從 Drive 同步名單", ""],
-        ["說明", "填入 GAS_API_URL 後即可即時讀取此試算表所有分頁與金額明細", "", "", ""]
+        ["廠商名稱", v, "承辦會計", "吳婉蕙", ""],
+        ["品名規格", "數量", "單位", "單價", "複價"],
+        ["尚未同步真實分頁資料", "-", "-", "-", "-"],
+        ["請在程式碼 GAS_API_URL 填入網址後點「同步 Google Sheets」", "", "", "", ""]
       ]
     }));
 
@@ -403,7 +415,13 @@
       selectedVendor = vendor;
       const vendorSheets = allSheets.filter(s => s.vendor === vendor);
       selectedSheetName = vendorSheets[0]?.sheetName || null;
-      switchSection("quotes");
+      document.getElementById("modalVendorTitle").innerText = vendor;
+      document.getElementById("fullQuoteModal").style.display = "flex";
+      renderVendorSheets();
+    }
+
+    function closeQuoteModal() {
+      document.getElementById("fullQuoteModal").style.display = "none";
     }
 
     function switchSubTab(tab) {
@@ -518,7 +536,7 @@
 
     async function loadSheetsFromGAS() {
       if (!GAS_API_URL) {
-        alert("已載入 Google Drive 內 48 家廠商名單。之後填入 GAS_API_URL 即可即時讀取每一張分頁的完整內容！");
+        alert("還沒填入 GAS_API_URL 網址！\n請把你的 Google Apps Script Web App 網址貼進程式碼的 GAS_API_URL，才能真正讀取所有真實分頁。");
         return;
       }
       try {
@@ -527,9 +545,8 @@
         if (json.status === "ok" && json.sheets) {
           allSheets = json.sheets;
           document.getElementById("vendorCountBadge").innerText = [...new Set(allSheets.map(s => s.vendor))].length;
-          selectedVendor = null;
-          selectedSheetName = null;
           renderVendors();
+          alert(`同步完成！共讀取 ${allSheets.length} 張真實報價單分頁。`);
         }
       } catch (err) {
         alert("同步失敗，請確認 GAS 部署權限是否設為「所有人」。");
@@ -544,16 +561,8 @@
       document.getElementById("vendorCountBadge").innerText = [...new Set(allSheets.map(s => s.vendor))].length;
       document.getElementById("vendorGrid").innerHTML = vendors.map(v => {
         const count = allSheets.filter(s => s.vendor === v).length;
-        return `<div class="vendor-card ${selectedVendor === v ? 'active' : ''}" onclick="selectVendor('${v}')">${v}<div style="font-size:11px; font-weight:normal; margin-top:3px; opacity:0.8;">${count} 張分頁</div></div>`;
+        return `<div class="vendor-card" onclick="openVendorQuote('${v}')">${v}<div style="font-size:11px; font-weight:normal; margin-top:4px; opacity:0.8;">${count} 張分頁</div></div>`;
       }).join("");
-      if (selectedVendor) renderVendorSheets();
-    }
-
-    function selectVendor(vendor) {
-      selectedVendor = vendor;
-      const vendorSheets = allSheets.filter(s => s.vendor === vendor);
-      selectedSheetName = vendorSheets[0]?.sheetName || null;
-      renderVendors();
     }
 
     function selectSheet(sheetName) {
@@ -562,10 +571,7 @@
     }
 
     function renderVendorSheets() {
-      const viewer = document.getElementById("sheetViewer");
       const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
-      if (vendorSheets.length === 0) { viewer.style.display = "none"; return; }
-      viewer.style.display = "block";
       document.getElementById("sheetTabs").innerHTML = vendorSheets.map(s =>
         `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName}')">${s.sheetName}</button>`
       ).join("");
