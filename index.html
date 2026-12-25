@@ -542,7 +542,7 @@
     <div id="sticky-bar-1" class="sticky-footer bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-3 flex items-center justify-between gap-3">
       <div>
         <div id="bar-selected-summary" class="text-sm font-bold text-[#4A0404]">已選 0 項・共 0 件</div>
-        <div class="text-[11px] text-gray-500">選定後填寫活動與場地資訊</div>
+        <div class="text-[11px] text-gray-500">系統已自動暫存草稿，跳出不怕重填</div>
       </div>
       <button type="button" onclick="goStep(2)" class="px-4 py-2.5 rounded-xl bg-[#4A0404] text-[#FFD700] text-sm font-bold shadow hover:opacity-95 active:scale-95 transition cursor-pointer whitespace-nowrap">
         填寫活動資料 →
@@ -588,7 +588,8 @@
       GAS_WEBHOOK_URL: "", // 選填：Google Apps Script /exec 網址（自動紀錄 userId 與詢價明細）
       COMPANY_NAME: "八毅活動整合",
       LOGO_URL: "https://i.postimg.cc/XNCSk29x/八毅LOGO.jpg",
-      SHOW_DEMO_TOOLS: false
+      SHOW_DEMO_TOOLS: false,
+      DRAFT_KEY: "bayi_quote_draft_v1" // 自動暫存草稿 key
     };
 
     // 分類定義
@@ -642,9 +643,7 @@
       liffInClient: false,
       lineUserId: "",
       lineDisplayName: "",
-      // 標準品項選擇 { [id]: { qty: number, spec: string } }
       selected: {},
-      // 客製項目陣列（Truss / 舞台 / 其他）
       trussItems: [],
       stageItems: [],
       otherItems: [],
@@ -670,6 +669,90 @@
           spec: item.options ? item.options[0] : ""
         };
       });
+    }
+
+    // 自動暫存草稿至 localStorage
+    function saveDraft() {
+      try {
+        const draft = {
+          inquiryNo: state.inquiryNo,
+          selected: state.selected,
+          trussItems: state.trussItems,
+          stageItems: state.stageItems,
+          otherItems: state.otherItems,
+          selectedCarpet: state.selectedCarpet,
+          envTags: state.envTags,
+          form: state.form,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(CONFIG.DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {
+        // 無痕模式或儲存空間受限時靜默忽略
+      }
+    }
+
+    // 讀取並還原草稿
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(CONFIG.DRAFT_KEY);
+        if (!raw) return false;
+        const draft = JSON.parse(raw);
+        if (!draft) return false;
+
+        let hasContent = false;
+
+        if (draft.inquiryNo) state.inquiryNo = draft.inquiryNo;
+        if (draft.selected && typeof draft.selected === "object") {
+          CATALOG.forEach((item) => {
+            if (draft.selected[item.id]) {
+              const q = Number(draft.selected[item.id].qty) || 0;
+              state.selected[item.id] = {
+                qty: q > 0 ? q : 0,
+                spec: draft.selected[item.id].spec || (item.options ? item.options[0] : "")
+              };
+              if (q > 0) hasContent = true;
+            }
+          });
+        }
+        if (Array.isArray(draft.trussItems) && draft.trussItems.length > 0) {
+          state.trussItems = draft.trussItems;
+          hasContent = true;
+        }
+        if (Array.isArray(draft.stageItems) && draft.stageItems.length > 0) {
+          state.stageItems = draft.stageItems;
+          hasContent = true;
+        }
+        if (Array.isArray(draft.otherItems) && draft.otherItems.length > 0) {
+          state.otherItems = draft.otherItems;
+          hasContent = true;
+        }
+        if (draft.selectedCarpet) state.selectedCarpet = draft.selectedCarpet;
+        if (Array.isArray(draft.envTags) && draft.envTags.length > 0) {
+          state.envTags = draft.envTags;
+          hasContent = true;
+        }
+        if (draft.form && typeof draft.form === "object") {
+          ["company", "contact", "phone", "eventName", "location", "setupDt", "teardownDt", "notes"].forEach((k) => {
+            if (draft.form[k]) {
+              state.form[k] = draft.form[k];
+              const el = document.getElementById(`f-${k}`);
+              if (el) el.value = draft.form[k];
+              hasContent = true;
+            }
+          });
+          document.getElementById("preview-setup-dt").textContent = formatDtTaiwan(state.form.setupDt);
+          document.getElementById("preview-teardown-dt").textContent = formatDtTaiwan(state.form.teardownDt);
+        }
+        return hasContent;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function clearDraft() {
+      try {
+        localStorage.removeItem(CONFIG.DRAFT_KEY);
+      } catch (e) {}
     }
 
     // 產生民國年日期與詢價編號
@@ -737,7 +820,6 @@
           state.lineDisplayName = profile.displayName || "";
         }
       } catch (err) {
-        // 未設定正確 LIFF ID 或外部環境時靜默退回網頁版，絕不中斷操作
         console.info("LIFF init skipped:", err);
         badge.textContent = "網頁版";
       }
@@ -894,6 +976,7 @@
     function setItemSpec(id, spec) {
       state.selected[id].spec = spec;
       renderCatalog();
+      saveDraft();
     }
 
     function adjustQty(id, delta) {
@@ -901,6 +984,7 @@
       state.selected[id].qty = next;
       renderCatalog();
       updateBottomSummary();
+      saveDraft();
     }
 
     function setQtyDirect(id, raw) {
@@ -908,6 +992,7 @@
       state.selected[id].qty = isNaN(num) || num < 0 ? 0 : num;
       renderCatalog();
       updateBottomSummary();
+      saveDraft();
     }
 
     // 底部數量摘要
@@ -982,6 +1067,7 @@
     function selectCarpet(opt) {
       state.selectedCarpet = opt;
       renderStageCarpetPills();
+      saveDraft();
     }
 
     function renderEnvChips() {
@@ -1000,6 +1086,7 @@
         state.envTags.push(tag);
       }
       renderEnvChips();
+      saveDraft();
     }
 
     // 同步表單
@@ -1010,9 +1097,10 @@
       });
       document.getElementById("preview-setup-dt").textContent = formatDtTaiwan(state.form.setupDt);
       document.getElementById("preview-teardown-dt").textContent = formatDtTaiwan(state.form.teardownDt);
+      saveDraft();
     }
 
-    // Truss 客製產生器（嚴格遵守 GEM 規範）
+    // Truss 客製產生器
     function setTrussPurpose(val) {
       document.getElementById("tr-purpose").value = val;
     }
@@ -1055,6 +1143,7 @@
       renderTrussList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
       showToast("已加入 Truss 客製需求");
     }
 
@@ -1063,6 +1152,7 @@
       renderTrussList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
     }
 
     function renderTrussList() {
@@ -1074,7 +1164,7 @@
       `).join("");
     }
 
-    // 舞台平台產生器（嚴格遵守 GEM 規範）
+    // 舞台平台產生器
     function addStageItem() {
       const w = (document.getElementById("st-w").value || "").trim();
       const d = (document.getElementById("st-d").value || "").trim();
@@ -1099,6 +1189,7 @@
       renderStageList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
       showToast("已加入舞台平台需求");
     }
 
@@ -1107,6 +1198,7 @@
       renderStageList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
     }
 
     function renderStageList() {
@@ -1136,6 +1228,7 @@
       renderOtherList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
       showToast("已加入其他需求");
     }
 
@@ -1144,6 +1237,7 @@
       renderOtherList();
       renderStep2Summary();
       updateBottomSummary();
+      saveDraft();
     }
 
     function renderOtherList() {
@@ -1270,6 +1364,7 @@ ${itemText}${envText}${notesText}`;
       if (state.liffReady && state.liffInClient && typeof liff !== "undefined") {
         try {
           await liff.sendMessages([{ type: "text", text: plainText }]);
+          clearDraft(); // 成功送出才清除暫存草稿
           showToast("已成功送出詢價至八毅 LINE 官方帳號！");
           setTimeout(() => liff.closeWindow(), 900);
           return;
@@ -1324,8 +1419,9 @@ ${itemText}${envText}${notesText}`;
       document.body.removeChild(ta);
     }
 
-    // 重置全部
+    // 重置全部並清除暫存草稿
     function resetAllData() {
+      clearDraft();
       initSelected();
       state.trussItems = [];
       state.stageItems = [];
@@ -1402,15 +1498,22 @@ ${itemText}${envText}${notesText}`;
     // 頁面啟動
     window.addEventListener("DOMContentLoaded", () => {
       initSelected();
+      const restored = loadDraft(); // 啟動時自動還原上次暫存的草稿
       if (CONFIG.SHOW_DEMO_TOOLS) {
         document.getElementById("demo-tools-bar").classList.remove("hidden");
       }
       renderCategoryTabs();
       renderCatalog();
+      renderTrussList();
+      renderStageList();
+      renderOtherList();
       renderStageCarpetPills();
       renderEnvChips();
       updateBottomSummary();
       initLiffSafe();
+      if (restored) {
+        showToast("已自動還原您上次填寫的詢價草稿");
+      }
     });
   </script>
 </body>
