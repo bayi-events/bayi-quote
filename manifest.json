@@ -8,8 +8,13 @@
   "icons": [
     {
       "src": "./1798217022776.jpg",
-      "sizes": "any",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./1798217022776.jpg",
+      "sizes": "512x512",
       "type": "image/jpeg"
     }
   ]
-}
+
