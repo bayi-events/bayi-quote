@@ -575,20 +575,20 @@
   <script>
     /**
      * =========================================================================
-     * 部署與串接設定區（上線前請填入實際資料）
-     * 1. LIFF_ID: 至 LINE Developers Console 建立 LIFF App 後填入
-     * 2. LINE_OA_ID: 八毅官方帳號 ID（已填入 @998cnhao）
+     * 部署與串接設定區（已完成 LIFF 與官方帳號設定）
+     * 1. LIFF_ID: 2013428482-bCOKJKVC
+     * 2. LINE_OA_ID: @998cnhao
      * 3. GAS_WEBHOOK_URL: 選填，Google Apps Script 部署後的 /exec 網址
-     * 4. SHOW_DEMO_TOOLS: 正式提供客戶使用時，請改為 false 以隱藏頂部測試工具列
+     * 4. SHOW_DEMO_TOOLS: false（已關閉預覽測試工具列）
      * =========================================================================
      */
     const CONFIG = {
-      LIFF_ID: "請填入你的_LIFF_ID",
+      LIFF_ID: "2013428482-bCOKJKVC",
       LINE_OA_ID: "@998cnhao",
       GAS_WEBHOOK_URL: "", // 選填：Google Apps Script /exec 網址（自動紀錄 userId 與詢價明細）
       COMPANY_NAME: "八毅活動整合",
       LOGO_URL: "https://i.postimg.cc/XNCSk29x/八毅LOGO.jpg",
-      SHOW_DEMO_TOOLS: true // 正式上線給客戶時改為 false
+      SHOW_DEMO_TOOLS: false
     };
 
     // 分類定義
