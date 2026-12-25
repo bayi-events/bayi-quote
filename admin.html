@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>八毅活動整合｜內部報價審核後台</title>
+  <title>八毅活動整合｜營運審核與雙部門管理後台</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: #f7f3f4; color: #3a121b; }
 
     /* 八毅專屬：酒紅底白字主色調 */
-    header { background: #6b1d2f; color: #ffffff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(107,29,47,0.25); }
+    header { background: #6b1d2f; color: #ffffff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 8px rgba(107,29,47,0.25); }
     header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
     .user-info { font-size: 13px; color: #f3dce1; margin-right: 12px; }
     .logout-btn { background: #8c273e; color: #ffffff; border: 1px solid #b5455f; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .logout-btn:hover { background: #a32e49; }
 
     /* 登入畫面（員工編號） */
-    #loginBox { max-width: 380px; margin: 100px auto; background: #6b1d2f; color: #ffffff; padding: 34px 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(58,18,27,0.28); text-align: center; }
+    #loginBox { max-width: 380px; margin: 90px auto; background: #6b1d2f; color: #ffffff; padding: 34px 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(58,18,27,0.28); text-align: center; }
     #loginBox h2 { margin: 0 0 8px 0; font-size: 22px; color: #ffffff; }
     #loginBox p { font-size: 13px; color: #f3dce1; margin: 0 0 18px 0; line-height: 1.5; }
     #loginBox input { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px solid #b5455f; border-radius: 8px; font-size: 16px; background: #ffffff; color: #3a121b; text-align: center; font-weight: bold; }
@@ -25,23 +25,51 @@
     .demo-hint { margin-top: 16px; font-size: 12px; color: #f3dce1; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; text-align: left; line-height: 1.6; }
 
     /* 主後台 */
-    #mainApp { display: none; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn { padding: 10px 18px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 15px; }
+    #mainApp { display: none; max-width: 1100px; margin: 24px auto; padding: 0 16px 40px; }
+
+    /* 頂部主分頁切換 */
+    .main-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 2px solid #e3d0d4; padding-bottom: 12px; }
+    .nav-btn { padding: 10px 18px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; }
+    .nav-btn.active { background: #6b1d2f; color: #ffffff; border-color: #6b1d2f; }
+
+    /* 子分頁（審核中心內紅/綠燈） */
+    .sub-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 16px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 14px; }
     .tab-btn.active.pending { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
     .tab-btn.active.approved { background: #15803d; color: #ffffff; border-color: #15803d; }
 
+    /* 卡片樣式 */
     .card { background: #ffffff; border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); border-left: 6px solid #b91c1c; }
     .card.approved { border-left-color: #15803d; }
+    .card.inventory { border-left-color: #6b1d2f; }
     .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: #3a121b; }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; color: #ffffff; }
     .badge.pending { background: #b91c1c; }
     .badge.approved { background: #15803d; }
+    .badge.maroon { background: #6b1d2f; }
     .details { font-size: 14px; line-height: 1.75; color: #4a1c27; margin-bottom: 12px; background: #fcf9fa; padding: 12px; border-radius: 6px; border: 1px solid #f0e1e4; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn { padding: 9px 15px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn { padding: 9px 15px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; display: inline-block; }
     .btn-approve { background: #15803d; color: #ffffff; }
     .btn-pdf { background: #6b1d2f; color: #ffffff; }
+    .btn-inv { background: #0f766e; color: #ffffff; }
+
+    /* 會計總表樣式 */
+    .summary-bar { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat-box { flex: 1; min-width: 180px; background: #6b1d2f; color: #ffffff; padding: 16px 20px; border-radius: 10px; }
+    .stat-box .label { font-size: 13px; color: #f3dce1; }
+    .stat-box .value { font-size: 24px; font-weight: bold; margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+    th { background: #6b1d2f; color: #ffffff; padding: 12px 14px; text-align: left; }
+    td { padding: 12px 14px; border-bottom: 1px solid #f0e1e4; color: #3a121b; }
+    tr:hover td { background: #fcf9fa; }
+
+    /* 料單勾選樣式 */
+    .item-check { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5d5d8; }
+    .item-check:last-child { border-bottom: none; }
+    .item-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6b1d2f; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -49,7 +77,7 @@
   <!-- 1. 八毅酒紅底白字登入框（員工編號） -->
   <div id="loginBox">
     <h2>八毅活動整合</h2>
-    <p>內部報價審核後台</p>
+    <p>內部報價審核與雙部門後台</p>
     <input type="text" id="empId" placeholder="請輸入員工編號（例：BY001）" />
     <button onclick="login()">登入後台</button>
     <div class="demo-hint">
@@ -63,26 +91,73 @@
   <!-- 2. 後台主畫面 -->
   <div id="mainApp">
     <header>
-      <h1>八毅活動整合｜報價單審核系統</h1>
+      <h1>八毅活動整合｜營運審核與雙部門後台</h1>
       <div>
         <span class="user-info" id="currentUserText"></span>
         <button class="logout-btn" onclick="location.reload()">登出</button>
       </div>
     </header>
 
-    <div style="margin-top:20px;" class="tabs">
-      <button class="tab-btn active pending" id="tabPending" onclick="switchTab('pending')">🔴 待檔期與主管核准 (<span id="pendingCount">0</span>)</button>
-      <button class="tab-btn" id="tabApproved" onclick="switchTab('approved')">🟢 已核准正式訂單 (<span id="approvedCount">0</span>)</button>
+    <!-- 頂部三大區塊切換 -->
+    <div style="margin-top:20px;" class="main-tabs">
+      <button class="nav-btn active" id="navReview" onclick="switchSection('review')">📋 報價審核中心</button>
+      <button class="nav-btn" id="navInventory" onclick="switchSection('inventory')">📦 庫存部門（料單）</button>
+      <button class="nav-btn" id="navAccounting" onclick="switchSection('accounting')">💰 會計部門（總表 / 簽名檔）</button>
     </div>
 
-    <div id="listContainer"></div>
+    <!-- 區塊 A：報價審核中心 -->
+    <div id="sectionReview">
+      <div class="sub-tabs">
+        <button class="tab-btn active pending" id="tabPending" onclick="switchSubTab('pending')">🔴 待檔期與主管核准 (<span id="pendingCount">0</span>)</button>
+        <button class="tab-btn" id="tabApproved" onclick="switchSubTab('approved')">🟢 已核准正式訂單 (<span id="approvedCount">0</span>)</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+
+    <!-- 區塊 B：庫存部門（自動產出料單） -->
+    <div id="sectionInventory" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <p style="margin:0; font-size:14px; color:#4a1c27;">以下料單由<b>已核准報價單</b>自動依做場時間排序產生，可直接勾選核對出庫。</p>
+        <a class="btn btn-inv" href="https://bayi-events.github.io/inventory-system/" target="_blank">🔗 開啟庫存管理 App</a>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+
+    <!-- 區塊 C：會計部門（所有場次總表 + 電子簽名歸檔） -->
+    <div id="sectionAccounting" style="display:none;">
+      <div class="summary-bar">
+        <div class="stat-box">
+          <div class="label">已核准總場次</div>
+          <div class="value" id="accTotalJobs">0 場</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">累計應收總金額（已核准）</div>
+          <div class="value" id="accTotalAmount">NT$ 0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>做場日期</th>
+              <th>報價單號</th>
+              <th>客戶名稱</th>
+              <th>活動地點</th>
+              <th style="text-align:right;">金額</th>
+              <th>狀態 / 核准人</th>
+              <th>電子簽名檔</th>
+            </tr>
+          </thead>
+          <tbody id="accountingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
-    // 未來接真實 GAS 網址用
     const GAS_API_URL = "";
 
-    // 員工編號對照表（可隨時自行增減）
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
       "BY002": { name: "吳婉蕙", role: "會計" },
@@ -90,35 +165,68 @@
     };
 
     let currentUser = null;
+    let currentSection = "review";
+    let currentSubTab = "pending";
 
-    // Demo 用假資料
+    // Demo 假資料（包含結構化器材明細，方便自動產生料單與金額加總）
     let orders = [
       {
         id: "Q-20261225-01",
         client: "鑫創科技 / Leo",
-        date: "2027/01/15 14:00 進場",
+        eventDate: "2027-01-15",
+        dateText: "2027/01/15 14:00 進場",
         location: "桃園市大園區園科路",
-        items: "3米阿里山帳 x 4 頂、會議桌 x 8 張、點心椅 x 32 張、黑金剛摺疊椅 x 10 張",
-        total: "NT$ 21,525（含稅）",
+        items: [
+          { name: "3米阿里山帳", qty: 4, unit: "頂" },
+          { name: "會議桌", qty: 8, unit: "張" },
+          { name: "點心椅", qty: 32, unit: "張" },
+          { name: "黑金剛摺疊椅", qty: 10, unit: "張" }
+        ],
+        amount: 21525,
+        taxNote: "含稅",
         status: "pending",
         signedAt: "2026/12/25 18:20",
-        pdfUrl: "#"
+        approvedBy: "",
+        pdfUrl: "#",
+        dispatched: false
       },
       {
         id: "Q-20261224-03",
         client: "磐石製作有限公司",
-        date: "2027/01/10 09:00 進場",
+        eventDate: "2027-01-10",
+        dateText: "2027/01/10 09:00 進場",
         location: "台北市南港展覽館一館",
-        items: "圓拱帳 x 2 頂、Truss 結構 6x3 米 x 1 座",
-        total: "NT$ 48,300（含稅）",
+        items: [
+          { name: "圓拱帳", qty: 2, unit: "頂" },
+          { name: "Truss 結構 6x3 米", qty: 1, unit: "座" }
+        ],
+        amount: 48300,
+        taxNote: "含稅",
         status: "approved",
         signedAt: "2026/12/24 15:10",
         approvedBy: "BY001 邱宥瑋（2026/12/24 16:05）",
-        pdfUrl: "#"
+        pdfUrl: "#",
+        dispatched: false
+      },
+      {
+        id: "Q-20261222-02",
+        client: "永順活動公關",
+        eventDate: "2027-01-22",
+        dateText: "2027/01/22 08:00 進場",
+        location: "台北市政府廣場",
+        items: [
+          { name: "3米阿里山帳", qty: 10, unit: "頂" },
+          { name: "伸縮圍欄", qty: 20, unit: "支" }
+        ],
+        amount: 37800,
+        taxNote: "含稅",
+        status: "approved",
+        signedAt: "2026/12/22 11:30",
+        approvedBy: "BY001 邱宥瑋（2026/12/22 13:10）",
+        pdfUrl: "#",
+        dispatched: true
       }
     ];
-
-    let currentTab = "pending";
 
     function login() {
       const id = document.getElementById("empId").value.trim().toUpperCase();
@@ -127,39 +235,65 @@
         document.getElementById("currentUserText").innerText = `${currentUser.id} ${currentUser.name}（${currentUser.role}）`;
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
-        render();
+        renderAll();
       } else {
         alert("查無此員工編號，Demo 測試請輸入 BY001、BY002 或 BY003");
       }
     }
 
-    function switchTab(tab) {
-      currentTab = tab;
+    function switchSection(sec) {
+      currentSection = sec;
+      document.getElementById("navReview").className = "nav-btn" + (sec === "review" ? " active" : "");
+      document.getElementById("navInventory").className = "nav-btn" + (sec === "inventory" ? " active" : "");
+      document.getElementById("navAccounting").className = "nav-btn" + (sec === "accounting" ? " active" : "");
+
+      document.getElementById("sectionReview").style.display = sec === "review" ? "block" : "none";
+      document.getElementById("sectionInventory").style.display = sec === "inventory" ? "block" : "none";
+      document.getElementById("sectionAccounting").style.display = sec === "accounting" ? "block" : "none";
+      renderAll();
+    }
+
+    function switchSubTab(tab) {
+      currentSubTab = tab;
       document.getElementById("tabPending").className = "tab-btn" + (tab === "pending" ? " active pending" : "");
       document.getElementById("tabApproved").className = "tab-btn" + (tab === "approved" ? " active approved" : "");
-      render();
+      renderReview();
     }
 
     function approveOrder(id) {
-      const ok = confirm(`確定要以「${currentUser.id} ${currentUser.name}」身分核准 ${id} 嗎？`);
+      const ok = confirm(`確定要以「${currentUser.id} ${currentUser.name}」身分核准 ${id} 嗎？\n核准後將自動同步至「庫存部門料單」與「會計部門總表」。`);
       if (!ok) return;
 
       const target = orders.find(o => o.id === id);
       if (target) {
         target.status = "approved";
         target.approvedBy = `${currentUser.id} ${currentUser.name}（${new Date().toLocaleString("zh-TW", { hour12: false })}）`;
-        render();
+        renderAll();
       }
     }
 
-    function render() {
+    function toggleDispatched(id) {
+      const target = orders.find(o => o.id === id);
+      if (target) {
+        target.dispatched = !target.dispatched;
+        renderInventory();
+      }
+    }
+
+    function renderAll() {
+      renderReview();
+      renderInventory();
+      renderAccounting();
+    }
+
+    function renderReview() {
       const pendingList = orders.filter(o => o.status === "pending");
       const approvedList = orders.filter(o => o.status === "approved");
       document.getElementById("pendingCount").innerText = pendingList.length;
       document.getElementById("approvedCount").innerText = approvedList.length;
 
-      const list = currentTab === "pending" ? pendingList : approvedList;
-      const container = document.getElementById("listContainer");
+      const list = currentSubTab === "pending" ? pendingList : approvedList;
+      const container = document.getElementById("reviewList");
 
       if (list.length === 0) {
         container.innerHTML = `<p style="text-align:center; color:#6b1d2f; padding:40px;">目前沒有資料</p>`;
@@ -169,16 +303,14 @@
       container.innerHTML = list.map(o => `
         <div class="card ${o.status}">
           <div class="card-top">
-            <div>
-              <strong>${o.id}</strong> ｜ ${o.client}
-            </div>
+            <div><strong>${o.id}</strong> ｜ ${o.client}</div>
             <span class="badge ${o.status}">${o.status === "pending" ? "🔴 待核准（客戶已簽名）" : "🟢 已核准"}</span>
           </div>
           <div class="details">
             <div><b>活動地點：</b>${o.location}</div>
-            <div><b>進場時間：</b>${o.date}</div>
-            <div><b>租賃明細：</b>${o.items}</div>
-            <div><b>總計金額：</b><span style="color:#3a121b; font-weight:bold;">${o.total}</span></div>
+            <div><b>進場時間：</b>${o.dateText}</div>
+            <div><b>租賃明細：</b>${o.items.map(i => `${i.name} x ${i.qty} ${i.unit}`).join("、")}</div>
+            <div><b>總計金額：</b><span style="color:#3a121b; font-weight:bold;">NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</span></div>
             <div><b>客戶電子簽署：</b>${o.signedAt}</div>
             ${o.approvedBy ? `<div><b>內部核准主管：</b>${o.approvedBy}</div>` : ""}
           </div>
@@ -187,6 +319,66 @@
             <a class="btn btn-pdf" href="${o.pdfUrl}" target="_blank">📄 檢視正式 A4 PDF</a>
           </div>
         </div>
+      `).join("");
+    }
+
+    function renderInventory() {
+      const approvedSorted = orders
+        .filter(o => o.status === "approved")
+        .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+
+      const container = document.getElementById("inventoryList");
+      if (approvedSorted.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#6b1d2f; padding:40px;">目前沒有已核准的備料場次</p>`;
+        return;
+      }
+
+      container.innerHTML = approvedSorted.map(o => `
+        <div class="card inventory">
+          <div class="card-top">
+            <div><strong>📅 ${o.eventDate}</strong> ｜ ${o.client}（${o.id}）</div>
+            <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? "✅ 已完成備料／出庫" : "⏳ 待備料"}</span>
+          </div>
+          <div class="details">
+            <div style="margin-bottom:8px;"><b>地點：</b>${o.location}｜<b>時間：</b>${o.dateText}</div>
+            ${o.items.map(i => `
+              <label class="item-check">
+                <input type="checkbox" />
+                <span><b>${i.name}</b> × ${i.qty} ${i.unit}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="actions">
+            <button class="btn ${o.dispatched ? 'btn-pdf' : 'btn-approve'}" onclick="toggleDispatched('${o.id}')">
+              ${o.dispatched ? "取消出庫標記" : "✔️ 標記已完成備料／出庫"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAccounting() {
+      // 依做場時間排序
+      const sorted = [...orders].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+      const approvedOnly = orders.filter(o => o.status === "approved");
+      const totalAmount = approvedOnly.reduce((sum, o) => sum + o.amount, 0);
+
+      document.getElementById("accTotalJobs").innerText = `${approvedOnly.length} 場`;
+      document.getElementById("accTotalAmount").innerText = `NT$ ${totalAmount.toLocaleString()}`;
+
+      document.getElementById("accountingTableBody").innerHTML = sorted.map(o => `
+        <tr>
+          <td><b>${o.eventDate}</b></td>
+          <td>${o.id}</td>
+          <td>${o.client}</td>
+          <td>${o.location}</td>
+          <td style="text-align:right; font-weight:bold;">NT$ ${o.amount.toLocaleString()}<br/><span style="font-size:12px; color:#6b1d2f; font-weight:normal;">(${o.taxNote})</span></td>
+          <td>
+            <span class="badge ${o.status}">${o.status === "pending" ? "待核准" : "已核准"}</span>
+            ${o.approvedBy ? `<div style="font-size:12px; color:#64748b; margin-top:4px;">${o.approvedBy}</div>` : ""}
+          </td>
+          <td><a class="btn btn-pdf" style="padding:6px 10px; font-size:12px;" href="${o.pdfUrl}" target="_blank">📄 下載簽名檔</a></td>
+        </tr>
       `).join("");
     }
   </script>
