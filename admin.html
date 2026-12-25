@@ -6,52 +6,68 @@
   <title>兆捷活動整合｜內部報價審核後台</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: #f4f6f9; color: #333; }
-    header { background: #1e293b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 18px; }
-    .logout-btn { background: #475569; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    body { margin: 0; background: #f6f2ed; color: #3b2a20; }
 
-    /* 登入畫面 */
-    #loginBox { max-width: 360px; margin: 100px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
-    #loginBox input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 16px; }
-    #loginBox button { width: 100%; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+    /* 兆捷專屬：咖啡底白字主色調 */
+    header { background: #4a3525; color: #ffffff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(74,53,37,0.2); }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+    .user-info { font-size: 13px; color: #e6d8cc; margin-right: 12px; }
+    .logout-btn { background: #6b4e38; color: #ffffff; border: 1px solid #8c6a4f; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .logout-btn:hover { background: #7f5d43; }
+
+    /* 登入畫面（員工編號） */
+    #loginBox { max-width: 380px; margin: 100px auto; background: #4a3525; color: #ffffff; padding: 34px 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(59,42,32,0.25); text-align: center; }
+    #loginBox h2 { margin: 0 0 8px 0; font-size: 22px; color: #ffffff; }
+    #loginBox p { font-size: 13px; color: #e6d8cc; margin: 0 0 18px 0; line-height: 1.5; }
+    #loginBox input { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px solid #8c6a4f; border-radius: 8px; font-size: 16px; background: #ffffff; color: #3b2a20; text-align: center; font-weight: bold; }
+    #loginBox button { width: 100%; padding: 12px; background: #8c6239; color: #ffffff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    #loginBox button:hover { background: #a37345; }
+    .demo-hint { margin-top: 16px; font-size: 12px; color: #d6c3b3; background: rgba(255,255,255,0.08); padding: 10px; border-radius: 8px; text-align: left; line-height: 1.6; }
 
     /* 主後台 */
     #mainApp { display: none; max-width: 1000px; margin: 24px auto; padding: 0 16px; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-    .tab-btn { padding: 10px 18px; border: none; border-radius: 8px; background: #e2e8f0; cursor: pointer; font-weight: bold; font-size: 15px; }
-    .tab-btn.active.pending { background: #dc2626; color: #fff; }
-    .tab-btn.active.approved { background: #16a34a; color: #fff; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border: 1px solid #d6c7ba; border-radius: 8px; background: #ffffff; color: #4a3525; cursor: pointer; font-weight: bold; font-size: 15px; }
+    .tab-btn.active.pending { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+    .tab-btn.active.approved { background: #15803d; color: #ffffff; border-color: #15803d; }
 
-    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 6px solid #dc2626; }
-    .card.approved { border-left-color: #16a34a; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; color: #fff; }
-    .badge.pending { background: #dc2626; }
-    .badge.approved { background: #16a34a; }
-    .details { font-size: 14px; line-height: 1.7; color: #475569; margin-bottom: 12px; background: #f8fafc; padding: 10px; border-radius: 6px; }
+    .card { background: #ffffff; border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(74,53,37,0.08); border-left: 6px solid #b91c1c; }
+    .card.approved { border-left-color: #15803d; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: #3b2a20; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; color: #ffffff; }
+    .badge.pending { background: #b91c1c; }
+    .badge.approved { background: #15803d; }
+    .details { font-size: 14px; line-height: 1.75; color: #4a3525; margin-bottom: 12px; background: #faf7f4; padding: 12px; border-radius: 6px; border: 1px solid #ede4dc; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; }
-    .btn-approve { background: #16a34a; color: #fff; }
-    .btn-pdf { background: #0f172a; color: #fff; }
-    .btn-reject { background: #e2e8f0; color: #334155; }
+    .btn { padding: 9px 15px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; }
+    .btn-approve { background: #15803d; color: #ffffff; }
+    .btn-pdf { background: #4a3525; color: #ffffff; }
   </style>
 </head>
 <body>
 
-  <!-- 1. 簡單登入框（預設密碼 1234） -->
+  <!-- 1. 兆捷咖啡底白字登入框（員工編號） -->
   <div id="loginBox">
-    <h2>內部報價審核後台</h2>
-    <p style="font-size:13px; color:#64748b;">Demo 預設密碼：<b>1234</b></p>
-    <input type="password" id="pwd" placeholder="請輸入管理員密碼" />
+    <h2>兆捷活動整合</h2>
+    <p>內部報價審核後台</p>
+    <input type="text" id="empId" placeholder="請輸入員工編號（例：ZJ001）" />
     <button onclick="login()">登入後台</button>
+    <div class="demo-hint">
+      <b>Demo 測試員工編號：</b><br/>
+      • <b>ZJ001</b>（邱宥瑋 / 主管）<br/>
+      • <b>ZJ002</b>（吳婉蕙 / 會計）<br/>
+      • <b>ZJ003</b>（黎光庭 / 執行）
+    </div>
   </div>
 
   <!-- 2. 後台主畫面 -->
   <div id="mainApp">
     <header>
       <h1>兆捷活動整合｜報價單審核系統</h1>
-      <button class="logout-btn" onclick="location.reload()">登出</button>
+      <div>
+        <span class="user-info" id="currentUserText"></span>
+        <button class="logout-btn" onclick="location.reload()">登出</button>
+      </div>
     </header>
 
     <div style="margin-top:20px;" class="tabs">
@@ -63,10 +79,19 @@
   </div>
 
   <script>
-    // 未來只要把你的 GAS Web App 網址貼在這裡，就能接真實資料
-    const GAS_API_URL = ""; 
+    // 未來接真實 GAS 網址用
+    const GAS_API_URL = "";
 
-    // Demo 用假資料（讓你在還沒接 GAS 前就能直接展示給客戶看）
+    // 員工編號對照表（可隨時自行增減）
+    const EMPLOYEES = {
+      "ZJ001": { name: "邱宥瑋", role: "主管" },
+      "ZJ002": { name: "吳婉蕙", role: "會計" },
+      "ZJ003": { name: "黎光庭", role: "執行" }
+    };
+
+    let currentUser = null;
+
+    // Demo 用假資料
     let orders = [
       {
         id: "Q-20261225-01",
@@ -88,7 +113,7 @@
         total: "NT$ 48,300（含稅）",
         status: "approved",
         signedAt: "2026/12/24 15:10",
-        approvedBy: "邱宥瑋（2026/12/24 16:05）",
+        approvedBy: "ZJ001 邱宥瑋（2026/12/24 16:05）",
         pdfUrl: "#"
       }
     ];
@@ -96,12 +121,15 @@
     let currentTab = "pending";
 
     function login() {
-      if (document.getElementById("pwd").value === "1234") {
+      const id = document.getElementById("empId").value.trim().toUpperCase();
+      if (EMPLOYEES[id]) {
+        currentUser = { id, ...EMPLOYEES[id] };
+        document.getElementById("currentUserText").innerText = `${currentUser.id} ${currentUser.name}（${currentUser.role}）`;
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
         render();
       } else {
-        alert("密碼錯誤（Demo 測試請輸入 1234）");
+        alert("查無此員工編號，Demo 測試請輸入 ZJ001、ZJ002 或 ZJ003");
       }
     }
 
@@ -113,14 +141,13 @@
     }
 
     function approveOrder(id) {
-      const approver = prompt("請輸入核准主管姓名：", "邱宥瑋");
-      if (!approver) return;
+      const ok = confirm(`確定要以「${currentUser.id} ${currentUser.name}」身分核准 ${id} 嗎？`);
+      if (!ok) return;
 
       const target = orders.find(o => o.id === id);
       if (target) {
         target.status = "approved";
-        target.approvedBy = `${approver}（${new Date().toLocaleString("zh-TW", { hour12: false })}）`;
-        alert(`已核准 ${id}！\n（串接 GAS 後，此處會自動把試算表分頁轉成 🟢 綠燈並產出正式 PDF）`);
+        target.approvedBy = `${currentUser.id} ${currentUser.name}（${new Date().toLocaleString("zh-TW", { hour12: false })}）`;
         render();
       }
     }
@@ -135,7 +162,7 @@
       const container = document.getElementById("listContainer");
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#64748b; padding:40px;">目前沒有資料</p>`;
+        container.innerHTML = `<p style="text-align:center; color:#6b4e38; padding:40px;">目前沒有資料</p>`;
         return;
       }
 
@@ -151,7 +178,7 @@
             <div><b>活動地點：</b>${o.location}</div>
             <div><b>進場時間：</b>${o.date}</div>
             <div><b>租賃明細：</b>${o.items}</div>
-            <div><b>總計金額：</b><span style="color:#0f172a; font-weight:bold;">${o.total}</span></div>
+            <div><b>總計金額：</b><span style="color:#3b2a20; font-weight:bold;">${o.total}</span></div>
             <div><b>客戶電子簽署：</b>${o.signedAt}</div>
             ${o.approvedBy ? `<div><b>內部核准主管：</b>${o.approvedBy}</div>` : ""}
           </div>
