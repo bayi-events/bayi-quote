@@ -9,86 +9,89 @@
     body { margin: 0; background: #f7f3f4; color: #3a121b; }
 
     /* 八毅專屬：酒紅底白字主色調 */
-    header { background: #6b1d2f; color: #ffffff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 8px rgba(107,29,47,0.25); }
+    header { background: #6b1d2f; color: #ffffff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 8px rgba(107,29,47,0.25); }
     header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
-    .user-info { font-size: 13px; color: #f3dce1; margin-right: 12px; }
+    .user-info { font-size: 13px; color: #f3dce1; margin-right: 10px; }
     .logout-btn { background: #8c273e; color: #ffffff; border: 1px solid #b5455f; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .logout-btn:hover { background: #a32e49; }
 
     /* 登入畫面（員工編號） */
-    #loginBox { max-width: 380px; margin: 90px auto; background: #6b1d2f; color: #ffffff; padding: 34px 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(58,18,27,0.28); text-align: center; }
+    #loginBox { max-width: 360px; margin: 90px auto; background: #6b1d2f; color: #ffffff; padding: 34px 24px; border-radius: 14px; box-shadow: 0 8px 24px rgba(58,18,27,0.28); text-align: center; }
     #loginBox h2 { margin: 0 0 8px 0; font-size: 22px; color: #ffffff; }
     #loginBox p { font-size: 13px; color: #f3dce1; margin: 0 0 18px 0; line-height: 1.5; }
     #loginBox input { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px solid #b5455f; border-radius: 8px; font-size: 16px; background: #ffffff; color: #3a121b; text-align: center; font-weight: bold; }
     #loginBox button { width: 100%; padding: 12px; background: #a32e49; color: #ffffff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    #loginBox button:hover { background: #bd3756; }
     .demo-hint { margin-top: 16px; font-size: 12px; color: #f3dce1; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; text-align: left; line-height: 1.6; }
 
     /* 主後台 */
-    #mainApp { display: none; max-width: 1100px; margin: 24px auto; padding: 0 16px 40px; }
+    #mainApp { display: none; max-width: 1100px; margin: 16px auto; padding: 0 14px 40px; }
 
-    /* 頂部主分頁切換 */
-    .main-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 2px solid #e3d0d4; padding-bottom: 12px; }
-    .nav-btn { padding: 10px 18px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; }
+    /* 頂部主分頁：固定 2x2 排版，確保「所有報價單」在「報價審核中心」右邊 */
+    .main-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; border-bottom: 2px solid #e3d0d4; padding-bottom: 12px; }
+    .nav-btn { padding: 12px 10px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 14px; text-align: center; transition: 0.2s; }
     .nav-btn.active { background: #6b1d2f; color: #ffffff; border-color: #6b1d2f; }
 
     /* 子分頁（審核中心內紅/綠燈） */
-    .sub-tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn { padding: 8px 16px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 14px; border: 1px solid #d9c3c8; border-radius: 8px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 13px; }
     .tab-btn.active.pending { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
     .tab-btn.active.approved { background: #15803d; color: #ffffff; border-color: #15803d; }
 
     /* 卡片樣式 */
-    .card { background: #ffffff; border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); border-left: 6px solid #b91c1c; }
+    .card { background: #ffffff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); border-left: 6px solid #b91c1c; }
     .card.approved { border-left-color: #15803d; }
     .card.inventory { border-left-color: #6b1d2f; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: #3a121b; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; color: #3a121b; font-size: 15px; }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: bold; color: #ffffff; }
     .badge.pending { background: #b91c1c; }
     .badge.approved { background: #15803d; }
     .badge.maroon { background: #6b1d2f; }
-    .details { font-size: 14px; line-height: 1.75; color: #4a1c27; margin-bottom: 12px; background: #fcf9fa; padding: 12px; border-radius: 6px; border: 1px solid #f0e1e4; }
+    .details { font-size: 14px; line-height: 1.7; color: #4a1c27; margin-bottom: 12px; background: #fcf9fa; padding: 12px; border-radius: 6px; border: 1px solid #f0e1e4; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn { padding: 9px 15px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; text-decoration: none; display: inline-block; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; }
     .btn-approve { background: #15803d; color: #ffffff; }
     .btn-pdf { background: #6b1d2f; color: #ffffff; }
+    .btn-quote-sm { background: #8c273e; color: #ffffff; padding: 5px 10px; font-size: 12px; border-radius: 5px; border: none; cursor: pointer; margin-left: 6px; font-weight: bold; }
     .btn-inv { background: #0f766e; color: #ffffff; }
 
+    /* 料單勾選＋現有庫存紅/綠燈樣式 */
+    .item-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #e5d5d8; }
+    .item-check:last-child { border-bottom: none; }
+    .item-left { display: flex; align-items: center; gap: 8px; }
+    .item-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6b1d2f; cursor: pointer; }
+    .stock-num { font-size: 13px; font-weight: bold; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .stock-ok { background: #dcfce7; color: #15803d; }
+    .stock-low { background: #fee2e2; color: #b91c1c; }
+
     /* 會計總表樣式 */
-    .summary-bar { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-    .stat-box { flex: 1; min-width: 180px; background: #6b1d2f; color: #ffffff; padding: 16px 20px; border-radius: 10px; }
-    .stat-box .label { font-size: 13px; color: #f3dce1; }
-    .stat-box .value { font-size: 24px; font-weight: bold; margin-top: 4px; }
+    .summary-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat-box { flex: 1; min-width: 150px; background: #6b1d2f; color: #ffffff; padding: 14px 16px; border-radius: 10px; }
+    .stat-box .label { font-size: 12px; color: #f3dce1; }
+    .stat-box .value { font-size: 20px; font-weight: bold; margin-top: 4px; }
 
     .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 8px rgba(107,29,47,0.08); }
-    table.acc-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
-    table.acc-table th { background: #6b1d2f; color: #ffffff; padding: 12px 14px; text-align: left; }
-    table.acc-table td { padding: 12px 14px; border-bottom: 1px solid #f0e1e4; color: #3a121b; }
-    table.acc-table tr:hover td { background: #fcf9fa; }
-
-    /* 料單勾選樣式 */
-    .item-check { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5d5d8; }
-    .item-check:last-child { border-bottom: none; }
-    .item-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6b1d2f; cursor: pointer; }
+    table.acc-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    table.acc-table th { background: #6b1d2f; color: #ffffff; padding: 11px 12px; text-align: left; }
+    table.acc-table td { padding: 11px 12px; border-bottom: 1px solid #f0e1e4; color: #3a121b; vertical-align: middle; }
 
     /* 廠商卡片與分頁列（所有報價單） */
-    .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .vendor-card { background: #fff; border: 1px solid #d9c3c8; border-radius: 10px; padding: 14px 16px; cursor: pointer; text-align: center; font-weight: bold; color: #6b1d2f; transition: 0.2s; }
+    .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .vendor-card { background: #fff; border: 1px solid #d9c3c8; border-radius: 10px; padding: 14px 12px; cursor: pointer; text-align: center; font-weight: bold; color: #6b1d2f; transition: 0.2s; }
     .vendor-card:hover, .vendor-card.active { background: #6b1d2f; color: #fff; border-color: #6b1d2f; }
     .sheet-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid #6b1d2f; }
     .sheet-tab-btn { padding: 8px 14px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 6px 6px 0 0; background: #e2e8f0; color: #334155; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: bold; }
     .sheet-tab-btn.active { background: #fff; color: #6b1d2f; border-color: #6b1d2f; }
 
     /* 類 Excel 白底黑框截圖區（標楷體） */
-    .excel-preview-wrap { overflow-x: auto; background: #fff; padding: 20px; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-    .excel-table { width: 100%; border-collapse: collapse; font-family: "DFKai-SB", "標楷體", serif; font-size: 14px; color: #000; min-width: 680px; }
+    .excel-preview-wrap { overflow-x: auto; background: #fff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .excel-table { width: 100%; border-collapse: collapse; font-family: "DFKai-SB", "標楷體", serif; font-size: 14px; color: #000; min-width: 600px; }
     .excel-table td { border: 1px solid #000; padding: 6px 8px; white-space: pre-wrap; vertical-align: middle; font-family: "DFKai-SB", "標楷體", serif; }
-    .excel-table tr:first-child td { font-size: 18px; font-weight: bold; text-align: center; background: #f8fafc; }
+    .excel-table tr:first-child td { font-size: 17px; font-weight: bold; text-align: center; background: #f8fafc; }
   </style>
 </head>
 <body>
 
-  <!-- 1. 八毅酒紅底白字登入框（員工編號） -->
+  <!-- 1. 八毅酒紅底白字登入框 -->
   <div id="loginBox">
     <h2>八毅活動整合</h2>
     <p>內部報價審核與雙部門後台</p>
@@ -105,75 +108,35 @@
   <!-- 2. 後台主畫面 -->
   <div id="mainApp">
     <header>
-      <h1>八毅活動整合｜營運審核與雙部門後台</h1>
+      <h1>八毅活動整合｜營運後台</h1>
       <div>
         <span class="user-info" id="currentUserText"></span>
         <button class="logout-btn" onclick="location.reload()">登出</button>
       </div>
     </header>
 
-    <!-- 頂部四大區塊切換 -->
-    <div style="margin-top:20px;" class="main-tabs">
+    <!-- 2x2 頂部分頁：「所有報價單」固定在「報價審核中心」右邊 -->
+    <div style="margin-top:16px;" class="main-tabs">
       <button class="nav-btn active" id="navReview" onclick="switchSection('review')">📋 報價審核中心</button>
+      <button class="nav-btn" id="navQuotes" onclick="switchSection('quotes')">📑 所有報價單</button>
       <button class="nav-btn" id="navInventory" onclick="switchSection('inventory')">📦 庫存部門（料單）</button>
-      <button class="nav-btn" id="navAccounting" onclick="switchSection('accounting')">💰 會計部門（總表 / 簽名檔）</button>
-      <button class="nav-btn" id="navQuotes" onclick="switchSection('quotes')">📑 所有報價單（依廠商）</button>
+      <button class="nav-btn" id="navAccounting" onclick="switchSection('accounting')">💰 會計部門（總表）</button>
     </div>
 
     <!-- 區塊 A：報價審核中心 -->
     <div id="sectionReview">
       <div class="sub-tabs">
-        <button class="tab-btn active pending" id="tabPending" onclick="switchSubTab('pending')">🔴 待檔期與主管核准 (<span id="pendingCount">0</span>)</button>
-        <button class="tab-btn" id="tabApproved" onclick="switchSubTab('approved')">🟢 已核准正式訂單 (<span id="approvedCount">0</span>)</button>
+        <button class="tab-btn active pending" id="tabPending" onclick="switchSubTab('pending')">🔴 待核准 (<span id="pendingCount">0</span>)</button>
+        <button class="tab-btn" id="tabApproved" onclick="switchSubTab('approved')">🟢 已核准 (<span id="approvedCount">0</span>)</button>
       </div>
       <div id="reviewList"></div>
     </div>
 
-    <!-- 區塊 B：庫存部門（自動產出料單） -->
-    <div id="sectionInventory" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-        <p style="margin:0; font-size:14px; color:#4a1c27;">以下料單由<b>已核准報價單</b>自動依做場時間排序產生，可直接勾選核對出庫。</p>
-        <a class="btn btn-inv" href="https://bayi-events.github.io/inventory-system/" target="_blank">🔗 開啟庫存管理 App</a>
-      </div>
-      <div id="inventoryList"></div>
-    </div>
-
-    <!-- 區塊 C：會計部門（所有場次總表 + 電子簽名歸檔） -->
-    <div id="sectionAccounting" style="display:none;">
-      <div class="summary-bar">
-        <div class="stat-box">
-          <div class="label">已核准總場次</div>
-          <div class="value" id="accTotalJobs">0 場</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">累計應收總金額（已核准）</div>
-          <div class="value" id="accTotalAmount">NT$ 0</div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="acc-table">
-          <thead>
-            <tr>
-              <th>做場日期</th>
-              <th>報價單號</th>
-              <th>客戶名稱</th>
-              <th>活動地點</th>
-              <th style="text-align:right;">金額</th>
-              <th>狀態 / 核准人</th>
-              <th>電子簽名檔</th>
-            </tr>
-          </thead>
-          <tbody id="accountingTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 區塊 D：所有報價單（依廠商排序 + Google Sheets 同步 + 類 Excel 截圖） -->
+    <!-- 區塊 B：所有報價單（依廠商排序 + 類 Excel 截圖） -->
     <div id="sectionQuotes" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <p style="margin:0; font-size:14px; color:#4a1c27;">點擊廠商名稱查看該廠商所有<b>報價單分頁</b>，畫面可直接截圖使用。</p>
-        <button class="btn btn-pdf" onclick="loadSheetsFromGAS()">🔄 立即同步 Google Sheets</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <p style="margin:0; font-size:13px; color:#4a1c27;">點廠商查看<b>分頁報價單</b>（可直接截圖）。</p>
+        <button class="btn btn-pdf" onclick="loadSheetsFromGAS()">🔄 同步 Google Sheets</button>
       </div>
       <div id="vendorGrid" class="vendor-grid"></div>
       <div id="sheetViewer" style="display:none;">
@@ -183,10 +146,46 @@
         </div>
       </div>
     </div>
+
+    <!-- 區塊 C：庫存部門（料單＋右邊直接顯示現有庫存綠/紅字） -->
+    <div id="sectionInventory" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <p style="margin:0; font-size:13px; color:#4a1c27;">右邊數字為<b>現有庫存</b>（<span style="color:#15803d;font-weight:bold;">綠字＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅字＝不足</span>）。</p>
+        <a class="btn btn-inv" href="https://bayi-events.github.io/inventory-system/" target="_blank">🔗 開啟庫存 App</a>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+
+    <!-- 區塊 D：會計部門（極簡總表：做場時間、廠商＋報價單按鈕、總額、電子簽名PDF） -->
+    <div id="sectionAccounting" style="display:none;">
+      <div class="summary-bar">
+        <div class="stat-box">
+          <div class="label">已核准總場次</div>
+          <div class="value" id="accTotalJobs">0 場</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">累計總金額（已核准）</div>
+          <div class="value" id="accTotalAmount">NT$ 0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="acc-table">
+          <thead>
+            <tr>
+              <th>做場時間</th>
+              <th>廠商名稱</th>
+              <th style="text-align:right;">總額</th>
+              <th>客戶電子簽名 PDF</th>
+            </tr>
+          </thead>
+          <tbody id="accountingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
-    // 填入你的 Google Apps Script Web App 網址即可完全同步 Google Sheets
     const GAS_API_URL = "";
 
     const EMPLOYEES = {
@@ -195,15 +194,26 @@
       "BY003": { name: "黎光庭", role: "執行" }
     };
 
+    // 庫存現有數量對照表（之後可接 inventory-system 或 Google Sheets）
+    const STOCK_DB = {
+      "圓拱帳": 1,            // 故意設少於需求 2 頂，讓你看到紅字警告
+      "Truss 結構 6x3 米": 5,
+      "3米阿里山帳": 20,
+      "伸縮圍欄": 15,         // 故意設少於需求 20 支，讓你看到紅字警告
+      "會議桌": 40,
+      "點心椅": 120,
+      "黑金剛摺疊椅": 50
+    };
+
     let currentUser = null;
     let currentSection = "review";
     let currentSubTab = "pending";
 
-    // Demo 假資料：訂單審核／料單／會計總表
     let orders = [
       {
         id: "Q-20261225-01",
-        client: "鑫創科技 / Leo",
+        vendor: "鑫創",
+        client: "鑫創",
         eventDate: "2027-01-15",
         dateText: "2027/01/15 14:00 進場",
         location: "桃園市大園區園科路",
@@ -223,6 +233,7 @@
       },
       {
         id: "Q-20261224-03",
+        vendor: "磐石製作有限公司",
         client: "磐石製作有限公司",
         eventDate: "2027-01-10",
         dateText: "2027/01/10 09:00 進場",
@@ -235,13 +246,14 @@
         taxNote: "含稅",
         status: "approved",
         signedAt: "2026/12/24 15:10",
-        approvedBy: "BY001 邱宥瑋（2026/12/24 16:05）",
+        approvedBy: "BY001 邱宥瑋",
         pdfUrl: "#",
         dispatched: false
       },
       {
         id: "Q-20261222-02",
-        client: "永順活動公關",
+        vendor: "永順",
+        client: "永順",
         eventDate: "2027-01-22",
         dateText: "2027/01/22 08:00 進場",
         location: "台北市政府廣場",
@@ -253,13 +265,12 @@
         taxNote: "含稅",
         status: "approved",
         signedAt: "2026/12/22 11:30",
-        approvedBy: "BY001 邱宥瑋（2026/12/22 13:10）",
+        approvedBy: "BY001 邱宥瑋",
         pdfUrl: "#",
         dispatched: true
       }
     ];
 
-    // Demo 假資料：所有報價單分頁（接上 GAS_API_URL 後會自動從 Google Sheets 同步覆蓋）
     let allSheets = [
       {
         vendor: "磐石製作有限公司",
@@ -317,7 +328,7 @@
       const id = document.getElementById("empId").value.trim().toUpperCase();
       if (EMPLOYEES[id]) {
         currentUser = { id, ...EMPLOYEES[id] };
-        document.getElementById("currentUserText").innerText = `${currentUser.id} ${currentUser.name}（${currentUser.role}）`;
+        document.getElementById("currentUserText").innerText = `${currentUser.id} ${currentUser.name}`;
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
         renderAll();
@@ -329,15 +340,23 @@
     function switchSection(sec) {
       currentSection = sec;
       document.getElementById("navReview").className = "nav-btn" + (sec === "review" ? " active" : "");
+      document.getElementById("navQuotes").className = "nav-btn" + (sec === "quotes" ? " active" : "");
       document.getElementById("navInventory").className = "nav-btn" + (sec === "inventory" ? " active" : "");
       document.getElementById("navAccounting").className = "nav-btn" + (sec === "accounting" ? " active" : "");
-      document.getElementById("navQuotes").className = "nav-btn" + (sec === "quotes" ? " active" : "");
 
       document.getElementById("sectionReview").style.display = sec === "review" ? "block" : "none";
+      document.getElementById("sectionQuotes").style.display = sec === "quotes" ? "block" : "none";
       document.getElementById("sectionInventory").style.display = sec === "inventory" ? "block" : "none";
       document.getElementById("sectionAccounting").style.display = sec === "accounting" ? "block" : "none";
-      document.getElementById("sectionQuotes").style.display = sec === "quotes" ? "block" : "none";
       renderAll();
+    }
+
+    // 從會計總表的「報價單」按鈕直接跳到該廠商報價單分頁
+    function openVendorQuote(vendor) {
+      selectedVendor = vendor;
+      const vendorSheets = allSheets.filter(s => s.vendor === vendor);
+      selectedSheetName = vendorSheets[0]?.sheetName || null;
+      switchSection("quotes");
     }
 
     function switchSubTab(tab) {
@@ -348,13 +367,12 @@
     }
 
     function approveOrder(id) {
-      const ok = confirm(`確定要以「${currentUser.id} ${currentUser.name}」身分核准 ${id} 嗎？\n核准後將自動同步至「庫存部門料單」與「會計部門總表」。`);
+      const ok = confirm(`確定以「${currentUser.id} ${currentUser.name}」核准 ${id} 嗎？`);
       if (!ok) return;
-
       const target = orders.find(o => o.id === id);
       if (target) {
         target.status = "approved";
-        target.approvedBy = `${currentUser.id} ${currentUser.name}（${new Date().toLocaleString("zh-TW", { hour12: false })}）`;
+        target.approvedBy = `${currentUser.id} ${currentUser.name}`;
         renderAll();
       }
     }
@@ -381,33 +399,27 @@
       document.getElementById("approvedCount").innerText = approvedList.length;
 
       const list = currentSubTab === "pending" ? pendingList : approvedList;
-      const container = document.getElementById("reviewList");
-
-      if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#6b1d2f; padding:40px;">目前沒有資料</p>`;
-        return;
-      }
-
-      container.innerHTML = list.map(o => `
-        <div class="card ${o.status}">
-          <div class="card-top">
-            <div><strong>${o.id}</strong> ｜ ${o.client}</div>
-            <span class="badge ${o.status}">${o.status === "pending" ? "🔴 待核准（客戶已簽名）" : "🟢 已核准"}</span>
+      document.getElementById("reviewList").innerHTML = list.length === 0
+        ? `<p style="text-align:center; color:#6b1d2f; padding:30px;">目前沒有資料</p>`
+        : list.map(o => `
+          <div class="card ${o.status}">
+            <div class="card-top">
+              <div><strong>${o.id}</strong> ｜ ${o.client}</div>
+              <span class="badge ${o.status}">${o.status === "pending" ? "🔴 待核准" : "🟢 已核准"}</span>
+            </div>
+            <div class="details">
+              <div><b>地點：</b>${o.location}</div>
+              <div><b>時間：</b>${o.dateText}</div>
+              <div><b>明細：</b>${o.items.map(i => `${i.name} x ${i.qty} ${i.unit}`).join("、")}</div>
+              <div><b>總額：</b><b>NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</b></div>
+              <div><b>簽署：</b>${o.signedAt}</div>
+            </div>
+            <div class="actions">
+              ${o.status === "pending" ? `<button class="btn btn-approve" onclick="approveOrder('${o.id}')">✅ 核准接單</button>` : ""}
+              <a class="btn btn-pdf" href="${o.pdfUrl}" target="_blank">📄 PDF</a>
+            </div>
           </div>
-          <div class="details">
-            <div><b>活動地點：</b>${o.location}</div>
-            <div><b>進場時間：</b>${o.dateText}</div>
-            <div><b>租賃明細：</b>${o.items.map(i => `${i.name} x ${i.qty} ${i.unit}`).join("、")}</div>
-            <div><b>總計金額：</b><span style="color:#3a121b; font-weight:bold;">NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</span></div>
-            <div><b>客戶電子簽署：</b>${o.signedAt}</div>
-            ${o.approvedBy ? `<div><b>內部核准主管：</b>${o.approvedBy}</div>` : ""}
-          </div>
-          <div class="actions">
-            ${o.status === "pending" ? `<button class="btn btn-approve" onclick="approveOrder('${o.id}')">✅ 確認檔期並核准接單</button>` : ""}
-            <a class="btn btn-pdf" href="${o.pdfUrl}" target="_blank">📄 檢視正式 A4 PDF</a>
-          </div>
-        </div>
-      `).join("");
+        `).join("");
     }
 
     function renderInventory() {
@@ -415,34 +427,39 @@
         .filter(o => o.status === "approved")
         .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
-      const container = document.getElementById("inventoryList");
-      if (approvedSorted.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#6b1d2f; padding:40px;">目前沒有已核准的備料場次</p>`;
-        return;
-      }
-
-      container.innerHTML = approvedSorted.map(o => `
-        <div class="card inventory">
-          <div class="card-top">
-            <div><strong>📅 ${o.eventDate}</strong> ｜ ${o.client}（${o.id}）</div>
-            <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? "✅ 已完成備料／出庫" : "⏳ 待備料"}</span>
+      document.getElementById("inventoryList").innerHTML = approvedSorted.length === 0
+        ? `<p style="text-align:center; color:#6b1d2f; padding:30px;">目前沒有已核准的備料場次</p>`
+        : approvedSorted.map(o => `
+          <div class="card inventory">
+            <div class="card-top">
+              <div><strong>📅 ${o.eventDate}</strong> ｜ ${o.client}</div>
+              <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? "✅ 已出庫" : "⏳ 待備料"}</span>
+            </div>
+            <div class="details">
+              <div style="margin-bottom:6px;"><b>地點：</b>${o.location}</div>
+              ${o.items.map(i => {
+                const stock = STOCK_DB[i.name] ?? 0;
+                const isEnough = stock >= i.qty;
+                return `
+                  <label class="item-check">
+                    <span class="item-left">
+                      <input type="checkbox" />
+                      <span><b>${i.name}</b> × ${i.qty} ${i.unit}</span>
+                    </span>
+                    <span class="stock-num ${isEnough ? 'stock-ok' : 'stock-low'}">
+                      現有：${stock} ${i.unit}${isEnough ? '' : '（不足）'}
+                    </span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+            <div class="actions">
+              <button class="btn ${o.dispatched ? 'btn-pdf' : 'btn-approve'}" onclick="toggleDispatched('${o.id}')">
+                ${o.dispatched ? "取消出庫" : "✔️ 標記已備料／出庫"}
+              </button>
+            </div>
           </div>
-          <div class="details">
-            <div style="margin-bottom:8px;"><b>地點：</b>${o.location}｜<b>時間：</b>${o.dateText}</div>
-            ${o.items.map(i => `
-              <label class="item-check">
-                <input type="checkbox" />
-                <span><b>${i.name}</b> × ${i.qty} ${i.unit}</span>
-              </label>
-            `).join("")}
-          </div>
-          <div class="actions">
-            <button class="btn ${o.dispatched ? 'btn-pdf' : 'btn-approve'}" onclick="toggleDispatched('${o.id}')">
-              ${o.dispatched ? "取消出庫標記" : "✔️ 標記已完成備料／出庫"}
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `).join("");
     }
 
     function renderAccounting() {
@@ -456,22 +473,19 @@
       document.getElementById("accountingTableBody").innerHTML = sorted.map(o => `
         <tr>
           <td><b>${o.eventDate}</b></td>
-          <td>${o.id}</td>
-          <td>${o.client}</td>
-          <td>${o.location}</td>
-          <td style="text-align:right; font-weight:bold;">NT$ ${o.amount.toLocaleString()}<br/><span style="font-size:12px; color:#6b1d2f; font-weight:normal;">(${o.taxNote})</span></td>
           <td>
-            <span class="badge ${o.status}">${o.status === "pending" ? "待核准" : "已核准"}</span>
-            ${o.approvedBy ? `<div style="font-size:12px; color:#64748b; margin-top:4px;">${o.approvedBy}</div>` : ""}
+            <b>${o.vendor}</b>
+            <button class="btn-quote-sm" onclick="openVendorQuote('${o.vendor}')">報價單</button>
           </td>
-          <td><a class="btn btn-pdf" style="padding:6px 10px; font-size:12px;" href="${o.pdfUrl}" target="_blank">📄 下載簽名檔</a></td>
+          <td style="text-align:right; font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
+          <td><a class="btn btn-pdf" style="padding:5px 10px; font-size:12px;" href="${o.pdfUrl}" target="_blank">📄 電子簽名 PDF</a></td>
         </tr>
       `).join("");
     }
 
     async function loadSheetsFromGAS() {
       if (!GAS_API_URL) {
-        alert("目前使用 Demo 資料顯示。只要將 GAS_API_URL 填入你的 Web App 網址，就會自動同步 Google Sheets！");
+        alert("目前為 Demo 資料。填入 GAS_API_URL 網址後就會自動同步 Google Sheets！");
         renderVendors();
         return;
       }
@@ -483,21 +497,19 @@
           selectedVendor = null;
           selectedSheetName = null;
           renderVendors();
-          alert(`同步完成！共讀取 ${allSheets.length} 張報價單分頁。`);
+          alert(`同步完成！共讀取 ${allSheets.length} 張分頁。`);
         }
       } catch (err) {
-        alert("同步失敗，請確認 GAS 部署權限是否設為「所有人」。");
+        alert("同步失敗，請確認 GAS 部署權限是否為「所有人」。");
       }
     }
 
     function renderVendors() {
       const vendors = [...new Set(allSheets.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
-      const grid = document.getElementById("vendorGrid");
-      grid.innerHTML = vendors.map(v => {
+      document.getElementById("vendorGrid").innerHTML = vendors.map(v => {
         const count = allSheets.filter(s => s.vendor === v).length;
         return `<div class="vendor-card ${selectedVendor === v ? 'active' : ''}" onclick="selectVendor('${v}')">${v}<div style="font-size:12px; font-weight:normal; margin-top:4px; opacity:0.85;">共 ${count} 張分頁</div></div>`;
       }).join("");
-
       if (selectedVendor) renderVendorSheets();
     }
 
@@ -524,8 +536,7 @@
       ).join("");
 
       const current = vendorSheets.find(s => s.sheetName === selectedSheetName);
-      const table = document.getElementById("excelTable");
-      table.innerHTML = (current?.rows || []).map(row =>
+      document.getElementById("excelTable").innerHTML = (current?.rows || []).map(row =>
         `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`
       ).join("");
     }
