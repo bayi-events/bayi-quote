@@ -1,0 +1,20 @@
+{
+  "name": "八毅活動整合｜管理 App",
+  "short_name": "八毅管理",
+  "start_url": "./admin.html",
+  "display": "standalone",
+  "background_color": "#6b1d2f",
+  "theme_color": "#6b1d2f",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/6b1d2f/ffffff?text=%E5%85%AB",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/6b1d2f/ffffff?text=%E5%85%AB",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
