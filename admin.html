@@ -326,6 +326,8 @@
     .vendor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .vendor-card { background: #fff; border: 1px solid #e7d8dc; border-radius: 10px; padding: 13px 8px; cursor: pointer; text-align: center; font-weight: bold; font-size: 13px; color: #6b1d2f; }
 
+    .sync-status { font-size: 12px; color: #6b1d2f; font-weight: bold; margin-bottom: 8px; }
+
     .clock-panel { background: #ffffff; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 12px; }
     .clock-time { font-size: 32px; font-weight: 800; color: #6b1d2f; margin: 8px 0 16px; }
     .clock-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -443,14 +445,15 @@
   <div class="feature-modal" id="modalQuotes" onclick="bgClose(event, 'modalQuotes')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
-        <h3>📑 所有報價單 (47)</h3>
+        <h3>📑 所有報價單 (<span id="quotesModalCount">47</span>)</h3>
         <button class="modal-close-btn" onclick="closeModal('modalQuotes')">✕</button>
       </div>
       <div class="modal-sheet-body">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <span style="font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟報價單</b>。</span>
-          <button class="btn btn-pdf" onclick="loadSheetsFromGAS()">🔄 同步 Google Sheets</button>
+          <button class="btn btn-pdf" onclick="loadSheetsFromGAS(true)">🔄 重新同步</button>
         </div>
+        <div class="sync-status" id="syncStatusText">尚未同步，開啟時將自動從 Google Sheets 讀取...</div>
         <input type="text" class="vendor-search" id="vendorSearchInput" placeholder="輸入廠商名稱篩選..." oninput="renderVendors()" />
         <div id="vendorGrid" class="vendor-grid"></div>
       </div>
@@ -553,8 +556,8 @@
   </div>
 
   <script>
-    // 把你的 Google Apps Script Web App 網址貼進這裡即可真正連動所有真實報價單分頁
-    const GAS_API_URL = "";
+    // 已幫你接上你的 Google Apps Script 網頁應用程式網址
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxCRS9S89T2IUBDzdvEnWtsAPi4rbtDv4Xk5LaYzahB8_TPsxokSgsx-sv84jdl-4Zm/exec";
 
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
@@ -573,7 +576,7 @@
       "黑金剛摺疊椅": 50
     };
 
-    const SYNCED_VENDORS = [
+    let vendorList = [
       "兆捷", "信義房屋", "南揚燈光音響有限公司", "南港北巡順天宮-洪春蓮住持",
       "創夢基地(異地創意)", "唯勝", "天合(廖哥)", "家宏", "川哥", "延安",
       "康映(威哥)", "彬哥", "情報王", "捷藝", "日坊",
@@ -588,20 +591,9 @@
       "駿笙", "鴻逸"
     ];
 
-    // 正式上線：已清空原本的範例假資料
     let orders = [];
-
-    let allSheets = SYNCED_VENDORS.map(v => ({
-      vendor: v,
-      sheetName: `${v}_報價單`,
-      rows: [
-        ["八毅活動整合 報價單", "", "", "", ""],
-        ["廠商名稱", v, "承辦會計", "吳婉蕙", ""],
-        ["品名規格", "數量", "單位", "單價", "複價"],
-        ["尚未同步真實分頁資料", "-", "-", "-", "-"],
-        ["請在程式碼 GAS_API_URL 填入網址後點「同步 Google Sheets」", "", "", "", ""]
-      ]
-    }));
+    let allSheets = [];
+    let hasSynced = false;
 
     let currentUser = null;
     let currentSubTab = "pending";
@@ -610,7 +602,6 @@
     let clockLogs = JSON.parse(localStorage.getItem("bayi_clock_logs") || "[]");
     let userPasswords = JSON.parse(localStorage.getItem("bayi_user_pwds") || "{}");
 
-    // 整月月曆狀態
     const today = new Date();
     let calYear = today.getFullYear();
     let calMonth = today.getMonth();
@@ -651,6 +642,8 @@
       applyRolePermissions();
       startClock();
       renderAll();
+      // 登入後自動在背景同步報價單
+      loadSheetsFromGAS(false);
     }
 
     function logout() { location.reload(); }
@@ -666,7 +659,6 @@
       document.getElementById("navInventory").style.display = "flex";
     }
 
-    // 整月月曆渲染（點擊日期直接顯示當日場次與完整內容）
     function changeMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -704,7 +696,6 @@
       }
       document.getElementById("calGrid").innerHTML = html;
 
-      // 當日詳情（含場次資訊、器材明細、報價單按鈕）
       const selOrders = orders.filter(o => o.eventDate === selectedDateStr);
       const box = document.getElementById("dayDetailBox");
       if (selOrders.length === 0) {
@@ -733,7 +724,13 @@
       }
     }
 
-    function openModal(id) { renderAll(); document.getElementById(id).classList.add("open"); }
+    function openModal(id) {
+      renderAll();
+      document.getElementById(id).classList.add("open");
+      if (id === "modalQuotes" && !hasSynced) {
+        loadSheetsFromGAS(false);
+      }
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function bgClose(e, id) { if (e.target.id === id) closeModal(id); }
 
@@ -815,7 +812,7 @@
       const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
       document.getElementById("excelTable").innerHTML = currentSheet
         ? currentSheet.rows.map(row => `<tr>${row.map(cell => `<td>${cell ?? ""}</td>`).join("")}</tr>`).join("")
-        : `<tr><td>找不到分頁資料</td></tr>`;
+        : `<tr><td style="padding:20px;text-align:center;">${hasSynced ? "此廠商尚無分頁資料" : "資料同步中，請稍候再點開一次..."}</td></tr>`;
     }
     function selectSheet(name) { selectedSheetName = name; renderVendorSheets(); }
 
@@ -866,8 +863,9 @@
 
     function renderVendors() {
       const kw = (document.getElementById("vendorSearchInput").value || "").trim();
-      const filtered = SYNCED_VENDORS.filter(v => v.includes(kw));
-      document.getElementById("vendorCountBadge").innerText = SYNCED_VENDORS.length;
+      const filtered = vendorList.filter(v => v.includes(kw));
+      document.getElementById("vendorCountBadge").innerText = vendorList.length;
+      document.getElementById("quotesModalCount").innerText = vendorList.length;
       document.getElementById("vendorGrid").innerHTML = filtered.map(v =>
         `<div class="vendor-card" onclick="openVendorQuote('${v}')">${v}</div>`
       ).join("");
@@ -919,18 +917,26 @@
         `).join("");
     }
 
-    async function loadSheetsFromGAS() {
-      if (!GAS_API_URL) return alert("請先在程式碼 GAS_API_URL 填入你的 Google Apps Script 網址喔！");
+    async function loadSheetsFromGAS(showAlert = false) {
+      const statusEl = document.getElementById("syncStatusText");
+      if (statusEl) statusEl.innerText = "🔄 正在從 Google 雲端硬碟讀取最新報價單...";
       try {
         const res = await fetch(GAS_API_URL);
         const data = await res.json();
-        if (Array.isArray(data)) {
+        if (Array.isArray(data) && data.length > 0) {
           allSheets = data;
-          alert("已成功同步 Google Sheets 最新報價單！");
+          const uniqueVendors = [...new Set(data.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+          if (uniqueVendors.length > 0) vendorList = uniqueVendors;
+          hasSynced = true;
+          if (statusEl) statusEl.innerText = `✅ 已同步 ${vendorList.length} 家廠商，共 ${allSheets.length} 張報價單分頁`;
           renderAll();
+          if (showAlert) alert(`同步完成！共讀取 ${vendorList.length} 家廠商、${allSheets.length} 張報價單分頁。`);
+        } else {
+          if (statusEl) statusEl.innerText = "⚠️ 連線成功，但目前資料夾內沒有讀到試算表分頁";
         }
       } catch (e) {
-        alert("同步失敗，請確認 GAS_API_URL 是否正確且有開放存取。");
+        if (statusEl) statusEl.innerText = "❌ 同步失敗，請確認 GAS 部署權限是否設為「所有人」";
+        if (showAlert) alert("同步失敗，請確認 GAS 部署權限是否設為「所有人」。");
       }
     }
 
