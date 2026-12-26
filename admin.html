@@ -109,7 +109,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin: 18px 0 22px;
+      margin: 18px 0 20px;
     }
     .nav-btn {
       aspect-ratio: 1 / 1;
@@ -140,47 +140,163 @@
       box-shadow: 0 8px 18px rgba(15, 118, 110, 0.26);
     }
 
-    /* 主介面底下：近期做場行事曆 */
-    .calendar-header {
+    /* 整月月曆區 */
+    .month-cal-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: 0 8px 20px rgba(82, 19, 34, 0.08);
+      border: 1px solid #e7d8dc;
+    }
+    .cal-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       padding: 0 4px;
     }
-    .calendar-header h2 { margin: 0; font-size: 17px; color: #521322; font-weight: 800; }
-    .calendar-count { font-size: 12px; background: #6b1d2f; color: #fff; padding: 3px 10px; border-radius: 99px; font-weight: bold; }
+    .cal-nav-title { font-size: 17px; font-weight: 800; color: #521322; }
+    .cal-nav-btn {
+      background: #faf3f5;
+      color: #6b1d2f;
+      border: 1px solid #e7d4da;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #8c5a67;
+      margin-bottom: 8px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #3a121b;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .cal-cell:active { background: #f3dce1; }
+    .cal-cell.empty { cursor: default; }
+    .cal-cell.today { background: #faf0f3; border: 2px solid #6b1d2f; color: #6b1d2f; }
+    .cal-cell.selected { background: #6b1d2f; color: #ffffff; }
+    .cal-dots { display: flex; gap: 3px; margin-top: 3px; height: 6px; }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: #15803d; }
+    .cal-dot.pending { background: #d97706; }
+    .cal-cell.selected .cal-dot { background: #ffffff; }
+    .day-detail-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #faf6f7;
+      border-radius: 14px;
+      border: 1px solid #f0e1e4;
+      font-size: 13px;
+    }
+
+    /* 右側浮動收放按鈕與側邊抽屜（近期做場） */
+    .drawer-toggle-btn {
+      position: fixed;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px 0 0 14px;
+      padding: 14px 8px;
+      writing-mode: vertical-rl;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      box-shadow: -4px 4px 16px rgba(82, 19, 34, 0.3);
+      cursor: pointer;
+      z-index: 8000;
+      transition: transform 0.2s ease;
+    }
+    .drawer-toggle-btn:active { transform: translateY(-50%) scale(0.95); }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 8500;
+    }
+    .drawer-backdrop.open { display: block; }
+    .right-drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 85%;
+      max-width: 340px;
+      height: 100vh;
+      background: #f4eef0;
+      z-index: 8600;
+      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.25);
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .right-drawer.open { right: 0; }
+    .drawer-header {
+      background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-header h3 { margin: 0; font-size: 16px; }
+    .drawer-body { padding: 14px; overflow-y: auto; flex: 1; }
 
     .cal-card {
       background: #ffffff;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
       display: flex;
-      gap: 14px;
+      gap: 10px;
       align-items: flex-start;
-      box-shadow: 0 6px 16px rgba(82, 19, 34, 0.08);
+      box-shadow: 0 4px 12px rgba(82, 19, 34, 0.07);
       border-left: 5px solid #6b1d2f;
     }
     .cal-card.pending-cal { border-left-color: #d97706; }
     .cal-date-box {
-      min-width: 62px;
+      min-width: 54px;
       background: #faf3f5;
       border: 1px solid #e7d4da;
-      border-radius: 12px;
+      border-radius: 10px;
       text-align: center;
-      padding: 8px 6px;
+      padding: 6px 4px;
       color: #6b1d2f;
     }
     .cal-month { font-size: 11px; font-weight: bold; }
-    .cal-day { font-size: 24px; font-weight: 800; line-height: 1.1; }
-    .cal-info { flex: 1; font-size: 13px; line-height: 1.65; color: #3a121b; }
-    .cal-title { font-size: 15px; font-weight: 800; color: #521322; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .cal-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: bold; color: #fff; }
+    .cal-day { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .cal-info { flex: 1; font-size: 12px; line-height: 1.6; color: #3a121b; }
+    .cal-title { font-size: 14px; font-weight: 800; color: #521322; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+    .cal-tag { font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: bold; color: #fff; }
     .cal-tag.ok { background: #15803d; }
     .cal-tag.wait { background: #d97706; }
 
-    /* 彈出式視窗 (Modal) 統一架構 */
+    /* 彈出式視窗 (Modal) */
     .feature-modal {
       display: none;
       position: fixed;
@@ -216,7 +332,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-shrink: 0;
     }
     .modal-sheet-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
     .modal-close-btn {
@@ -232,7 +347,6 @@
     }
     .modal-sheet-body { padding: 14px; overflow-y: auto; flex: 1; }
 
-    /* 彈窗內部元件 */
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .tab-btn { padding: 8px 16px; border: 1px solid #dfd0d4; border-radius: 99px; background: #ffffff; color: #6b1d2f; cursor: pointer; font-weight: bold; font-size: 13px; }
     .tab-btn.active.pending { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
@@ -314,11 +428,11 @@
     </label>
     <button class="login-submit" onclick="login()">登入系統</button>
     <div class="demo-hint">
-      <b>Demo 測試帳號（預設密碼皆為 0000）：</b><br/>
+      <b>員工帳號（預設密碼皆為 0000）：</b><br/>
       • <b>BY001</b>（邱宥瑋 / 主管）<br/>
       • <b>BY002</b>（吳婉蕙 / 會計）<br/>
       • <b>BY003</b>（黎光庭 / 執行）<br/>
-      • <b>BY004</b>（現場人員 / 僅行事曆＋庫存＋打卡）
+      • <b>BY004</b>（現場人員 / 僅日曆＋庫存＋打卡）
     </div>
   </div>
 
@@ -333,7 +447,7 @@
       </div>
     </header>
 
-    <!-- 上方：統一大小正方形磁貼選單（點擊皆為彈出式視窗） -->
+    <!-- 上方：正方形磁貼選單（點擊皆為彈出式視窗） -->
     <div class="main-tabs">
       <button class="nav-btn" id="navReview" onclick="openModal('modalReview')">
         <span class="tile-icon">📋</span>
@@ -361,12 +475,30 @@
       </button>
     </div>
 
-    <!-- 底下主內容：近期做場行事曆（外場共用，不含報價金額） -->
-    <div class="calendar-header">
-      <h2>📅 近期做場行事曆</h2>
-      <span class="calendar-count" id="calCount">0 場</span>
+    <!-- 底下主內容：整月月曆 -->
+    <div class="month-cal-card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-nav-title" id="calMonthTitle">2026 年 12 月</div>
+        <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="day-detail-box" id="dayDetailBox">點選日期可查看當日場次</div>
     </div>
-    <div id="calendarList"></div>
+
+    <!-- 右側浮動收放按鈕（點它才展開「近期做場」抽屜） -->
+    <button class="drawer-toggle-btn" onclick="toggleDrawer(true)">近期場次</button>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+    <div class="right-drawer" id="rightDrawer">
+      <div class="drawer-header">
+        <h3>📅 近期做場清單 (<span id="calCount">0</span>)</h3>
+        <button class="modal-close-btn" onclick="toggleDrawer(false)">✕</button>
+      </div>
+      <div class="drawer-body" id="calendarList"></div>
+    </div>
   </div>
 
   <!-- 彈窗 A：報價審核 -->
@@ -500,6 +632,7 @@
   </div>
 
   <script>
+    // 把你的 Google Apps Script Web App 網址貼進這裡即可真正連動所有真實報價單分頁
     const GAS_API_URL = "";
 
     const EMPLOYEES = {
@@ -534,76 +667,8 @@
       "駿笙", "鴻逸"
     ];
 
-    let currentUser = null;
-    let currentSubTab = "pending";
-    let selectedVendor = null;
-    let selectedSheetName = null;
-    let clockLogs = JSON.parse(localStorage.getItem("bayi_clock_logs") || "[]");
-    let userPasswords = JSON.parse(localStorage.getItem("bayi_user_pwds") || "{}");
-
-    function getUserPassword(empId) {
-      return userPasswords[empId] || "0000";
-    }
-
-    // 新增 contact（聯絡人）與 entryTime（進場時間），供主介面行事曆顯示
-    let orders = [
-      {
-        id: "Q-20261225-01",
-        vendor: "鑫創",
-        eventDate: "2027-01-15",
-        entryTime: "14:00 進場",
-        dateText: "2027/01/15 14:00 進場",
-        location: "桃園市大園區園科路",
-        contact: "黎光庭（現場負責）",
-        items: [
-          { name: "3米阿里山帳", qty: 4, unit: "頂" },
-          { name: "會議桌", qty: 8, unit: "張" },
-          { name: "點心椅", qty: 32, unit: "張" },
-          { name: "黑金剛摺疊椅", qty: 10, unit: "張" }
-        ],
-        amount: 21525,
-        taxNote: "含稅",
-        status: "pending",
-        approvedBy: "",
-        dispatched: false
-      },
-      {
-        id: "Q-20261224-03",
-        vendor: "磐石製作有限公司",
-        eventDate: "2027-01-10",
-        entryTime: "09:00 進場",
-        dateText: "2027/01/10 09:00 進場",
-        location: "台北市南港展覽館一館",
-        contact: "邱宥瑋（現場統籌）",
-        items: [
-          { name: "圓拱帳", qty: 2, unit: "頂" },
-          { name: "Truss 結構 6x3 米", qty: 1, unit: "座" }
-        ],
-        amount: 48300,
-        taxNote: "含稅",
-        status: "approved",
-        approvedBy: "BY001 邱宥瑋",
-        dispatched: false
-      },
-      {
-        id: "Q-20261222-02",
-        vendor: "永順整合行銷(曹大哥)",
-        eventDate: "2027-01-22",
-        entryTime: "08:00 進場",
-        dateText: "2027/01/22 08:00 進場",
-        location: "台北市政府廣場",
-        contact: "曹大哥",
-        items: [
-          { name: "3米阿里山帳", qty: 10, unit: "頂" },
-          { name: "伸縮圍欄", qty: 20, unit: "支" }
-        ],
-        amount: 37800,
-        taxNote: "含稅",
-        status: "approved",
-        approvedBy: "BY001 邱宥瑋",
-        dispatched: true
-      }
-    ];
+    // 正式上線：已清空原本的範例假資料
+    let orders = [];
 
     let allSheets = SYNCED_VENDORS.map(v => ({
       vendor: v,
@@ -612,9 +677,27 @@
         ["八毅活動整合 報價單", "", "", "", ""],
         ["廠商名稱", v, "承辦會計", "吳婉蕙", ""],
         ["品名規格", "數量", "單位", "單價", "複價"],
-        ["尚未同步真實分頁資料", "-", "-", "-", "-"]
+        ["尚未同步真實分頁資料", "-", "-", "-", "-"],
+        ["請在程式碼 GAS_API_URL 填入網址後點「同步 Google Sheets」", "", "", "", ""]
       ]
     }));
+
+    let currentUser = null;
+    let currentSubTab = "pending";
+    let selectedVendor = null;
+    let selectedSheetName = null;
+    let clockLogs = JSON.parse(localStorage.getItem("bayi_clock_logs") || "[]");
+    let userPasswords = JSON.parse(localStorage.getItem("bayi_user_pwds") || "{}");
+
+    // 整月月曆狀態
+    const today = new Date();
+    let calYear = today.getFullYear();
+    let calMonth = today.getMonth();
+    let selectedDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    function getUserPassword(empId) {
+      return userPasswords[empId] || "0000";
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedId = localStorage.getItem("bayi_saved_id");
@@ -628,14 +711,8 @@
       const pwd = document.getElementById("empPwd").value.trim();
       const remember = document.getElementById("rememberMe").checked;
 
-      if (!EMPLOYEES[id]) {
-        alert("查無此員工編號，Demo 測試請輸入 BY001、BY002、BY003 或 BY004");
-        return;
-      }
-      if (pwd !== getUserPassword(id)) {
-        alert("密碼錯誤！\n如果是第一次登入，預設密碼是 0000");
-        return;
-      }
+      if (!EMPLOYEES[id]) return alert("查無此員工編號");
+      if (pwd !== getUserPassword(id)) return alert("密碼錯誤！（預設密碼：0000）");
 
       if (remember) {
         localStorage.setItem("bayi_saved_id", id);
@@ -668,17 +745,99 @@
       document.getElementById("navInventory").style.display = "flex";
     }
 
-    // 彈出式視窗控制
-    function openModal(id) {
-      renderAll();
-      document.getElementById(id).classList.add("open");
+    // 右側「近期做場」抽屜收放
+    function toggleDrawer(open) {
+      document.getElementById("rightDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
     }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+
+    // 整月月曆渲染
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderMonthCalendar();
     }
-    function bgClose(e, id) {
-      if (e.target.id === id) closeModal(id);
+
+    function selectCalDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderMonthCalendar();
     }
+
+    function renderMonthCalendar() {
+      document.getElementById("calMonthTitle").innerText = `${calYear} 年 ${calMonth + 1} 月`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+      let html = "";
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const dayOrders = orders.filter(o => o.eventDate === dStr);
+        const isToday = dStr === todayStr;
+        const isSelected = dStr === selectedDateStr;
+        const dots = dayOrders.slice(0, 3).map(o => `<span class="cal-dot ${o.status === 'approved' ? '' : 'pending'}"></span>`).join("");
+        html += `
+          <div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalDate('${dStr}')">
+            <span>${d}</span>
+            <div class="cal-dots">${dots}</div>
+          </div>
+        `;
+      }
+      document.getElementById("calGrid").innerHTML = html;
+
+      // 當日詳情
+      const selOrders = orders.filter(o => o.eventDate === selectedDateStr);
+      const box = document.getElementById("dayDetailBox");
+      if (selOrders.length === 0) {
+        box.innerHTML = `<b>${selectedDateStr}</b>：目前無排定場次`;
+      } else {
+        box.innerHTML = `<b>${selectedDateStr} 場次（${selOrders.length} 場）</b>` + selOrders.map(o => `
+          <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #d9c3c8;">
+            <div><b>${o.vendor}</b>（${o.status === 'approved' ? '已核准' : '待確認'}）</div>
+            <div>⏰ 進場：${o.entryTime || o.dateText || '待確認'}</div>
+            <div>📍 地點：${o.location || '待補'}</div>
+            <div>👤 聯絡人：${o.contact || '待補'}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // 右側抽屜：近期做場清單
+    function renderCalendarDrawer() {
+      const sorted = [...orders].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+      document.getElementById("calCount").innerText = sorted.length;
+      document.getElementById("calendarList").innerHTML = sorted.length === 0
+        ? `<div style="text-align:center;color:#64748b;padding:30px 10px;">目前尚無已排定場次</div>`
+        : sorted.map(o => {
+          const [, mm, dd] = o.eventDate.split("-");
+          const isOk = o.status === "approved";
+          return `
+            <div class="cal-card ${isOk ? '' : 'pending-cal'}">
+              <div class="cal-date-box">
+                <div class="cal-month">${parseInt(mm, 10)} 月</div>
+                <div class="cal-day">${dd}</div>
+              </div>
+              <div class="cal-info">
+                <div class="cal-title">
+                  <span>${o.vendor}</span>
+                  <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '已核准' : '待確認'}</span>
+                </div>
+                <div>⏰ <b>進場：</b>${o.entryTime || '待定'}</div>
+                <div>📍 <b>地點：</b>${o.location || '待補'}</div>
+                <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+    }
+
+    function openModal(id) { renderAll(); document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function bgClose(e, id) { if (e.target.id === id) closeModal(id); }
 
     function openPwdModal() {
       document.getElementById("newPwd1").value = "";
@@ -698,33 +857,6 @@
       }
       alert("密碼修改成功！");
       closePwdModal();
-    }
-
-    // 主介面底下：渲染行事曆（依日期由近到遠排序，不顯示報價金額）
-    function renderCalendar() {
-      const sorted = [...orders].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
-      document.getElementById("calCount").innerText = `${sorted.length} 場`;
-      document.getElementById("calendarList").innerHTML = sorted.map(o => {
-        const [, mm, dd] = o.eventDate.split("-");
-        const isOk = o.status === "approved";
-        return `
-          <div class="cal-card ${isOk ? '' : 'pending-cal'}">
-            <div class="cal-date-box">
-              <div class="cal-month">${parseInt(mm, 10)} 月</div>
-              <div class="cal-day">${dd}</div>
-            </div>
-            <div class="cal-info">
-              <div class="cal-title">
-                <span>${o.vendor}</span>
-                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '已核准' : '待確認'}</span>
-              </div>
-              <div>⏰ <b>進場：</b>${o.entryTime}</div>
-              <div>📍 <b>地點：</b>${o.location}</div>
-              <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
     function startClock() {
@@ -813,7 +945,7 @@
 
       const list = currentSubTab === "pending" ? pending : approved;
       document.getElementById("reviewList").innerHTML = list.length === 0
-        ? `<div class="card" style="text-align:center;color:#64748b;border-left-color:#cbd5e1;">目前沒有紀錄</div>`
+        ? `<div class="card" style="text-align:center;color:#64748b;border-left-color:#cbd5e1;">目前沒有待審核或已核准的報價單</div>`
         : list.map(o => `
           <div class="card ${o.status}">
             <div class="card-top">
@@ -821,7 +953,7 @@
               <span class="badge ${o.status}">${o.status === 'pending' ? '待核准' : '已核准'}</span>
             </div>
             <div class="details">
-              <div><b>進場時間：</b>${o.dateText}</div>
+              <div><b>進場時間：</b>${o.dateText || o.entryTime}</div>
               <div><b>地點：</b>${o.location}</div>
               <div><b>聯絡人：</b>${o.contact || '待補'}</div>
               <div><b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</div>
@@ -845,29 +977,31 @@
 
     function renderInventory() {
       const approved = orders.filter(o => o.status === "approved");
-      document.getElementById("inventoryList").innerHTML = approved.map(o => `
-        <div class="card inventory">
-          <div class="card-top">
-            <strong>${o.vendor}（${o.eventDate}）</strong>
-            <span class="badge maroon">${o.dispatched ? '已出車' : '備料中'}</span>
-          </div>
-          <div class="details">
-            ${o.items.map(item => {
-              const current = STOCK_DB[item.name] ?? 0;
-              const ok = current >= item.qty;
-              return `
-                <div class="item-check">
-                  <div class="item-left">
-                    <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
-                    <span>${item.name} × ${item.qty} ${item.unit}</span>
+      document.getElementById("inventoryList").innerHTML = approved.length === 0
+        ? `<div class="card" style="text-align:center;color:#64748b;border-left-color:#cbd5e1;">目前尚無已核准需備料的場次</div>`
+        : approved.map(o => `
+          <div class="card inventory">
+            <div class="card-top">
+              <strong>${o.vendor}（${o.eventDate}）</strong>
+              <span class="badge maroon">${o.dispatched ? '已出車' : '備料中'}</span>
+            </div>
+            <div class="details">
+              ${o.items.map(item => {
+                const current = STOCK_DB[item.name] ?? 0;
+                const ok = current >= item.qty;
+                return `
+                  <div class="item-check">
+                    <div class="item-left">
+                      <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
+                      <span>${item.name} × ${item.qty} ${item.unit}</span>
+                    </div>
+                    <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
                   </div>
-                  <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
-                </div>
-              `;
-            }).join("")}
+                `;
+              }).join("")}
+            </div>
           </div>
-        </div>
-      `).join("");
+        `).join("");
     }
 
     function renderAccounting() {
@@ -875,14 +1009,16 @@
       const total = approved.reduce((sum, o) => sum + o.amount, 0);
       document.getElementById("accTotalJobs").innerText = `${approved.length} 場`;
       document.getElementById("accTotalAmount").innerText = `NT$ ${total.toLocaleString()}`;
-      document.getElementById("accountingTableBody").innerHTML = approved.map(o => `
-        <tr>
-          <td>${o.eventDate}</td>
-          <td>${o.vendor}</td>
-          <td style="text-align:right;font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
-          <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視</button></td>
-        </tr>
-      `).join("");
+      document.getElementById("accountingTableBody").innerHTML = approved.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">尚無已核准帳務紀錄</td></tr>`
+        : approved.map(o => `
+          <tr>
+            <td>${o.eventDate}</td>
+            <td>${o.vendor}</td>
+            <td style="text-align:right;font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
+            <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視</button></td>
+          </tr>
+        `).join("");
     }
 
     async function loadSheetsFromGAS() {
@@ -901,7 +1037,8 @@
     }
 
     function renderAll() {
-      renderCalendar();
+      renderMonthCalendar();
+      renderCalendarDrawer();
       renderReviewList();
       renderVendors();
       renderInventory();
