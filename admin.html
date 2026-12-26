@@ -194,7 +194,7 @@
     .cal-dot.pending { background: #d97706; }
     .cal-cell.selected .cal-dot { background: #ffffff; }
 
-    /* 點選日期後下方直接展開的場次內容卡片 */
+    /* 點選日期後下方直接展開的料單卡片（不含價格） */
     .day-detail-box {
       margin-top: 14px;
       padding: 12px;
@@ -304,6 +304,7 @@
     .btn { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; }
     .btn-approve { background: #15803d; color: #ffffff; }
     .btn-pdf { background: #6b1d2f; color: #ffffff; }
+    .btn-material { background: #0f766e; color: #ffffff; }
 
     .item-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e5d5d8; }
     .item-check:last-child { border-bottom: none; }
@@ -334,7 +335,7 @@
     .btn-clock-in { background: #15803d; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
     .btn-clock-out { background: #b91c1c; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
 
-    /* 全螢幕報價單檢視頁 */
+    /* 全螢幕報價單檢視頁（僅主管/會計/執行可用） */
     #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
     .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
     .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
@@ -406,7 +407,7 @@
       </button>
     </div>
 
-    <!-- 底下主內容：整月月曆（點日期直接顯示該日場次與完整內容） -->
+    <!-- 底下主內容：整月月曆（點日期直接顯示該日【無價格】出車料單） -->
     <div class="month-cal-card">
       <div class="cal-nav">
         <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
@@ -417,7 +418,7 @@
         <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="day-detail-box" id="dayDetailBox">點選日期可查看當日場次與內容</div>
+      <div class="day-detail-box" id="dayDetailBox">點選日期可查看當日出車料單（不含價格）</div>
     </div>
   </div>
 
@@ -457,7 +458,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 C：出車料單 -->
+  <!-- 彈窗 C：出車料單（外場專用・不含任何價格） -->
   <div class="feature-modal" id="modalInventory" onclick="bgClose(event, 'modalInventory')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
@@ -465,7 +466,10 @@
         <button class="modal-close-btn" onclick="closeModal('modalInventory')">✕</button>
       </div>
       <div class="modal-sheet-body">
-        <p style="margin:0 0 10px; font-size:13px; color:#4a1c27;">右邊顯示<b>現有庫存</b>（<span style="color:#15803d;font-weight:bold;">綠字＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅字＝不足</span>）。</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span style="font-size:12px; color:#4a1c27;">僅顯示品項與數量（<b>無價格</b>）｜<span style="color:#15803d;font-weight:bold;">綠＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅＝不足</span></span>
+          <button class="btn btn-material" onclick="loadSheetsFromGAS(true, true)">🔄 同步料單</button>
+        </div>
         <div id="inventoryList"></div>
       </div>
     </div>
@@ -565,7 +569,7 @@
   <script>
     // 全新獨立部署的 Google Apps Script 網頁應用程式網址
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
-    const CACHE_KEY = "bayi_sheets_cache_v2";
+    const CACHE_KEY = "bayi_sheets_cache_v3";
 
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
@@ -626,7 +630,7 @@
       if (uniqueVendors.length > 0) vendorList = uniqueVendors;
       hasSynced = true;
 
-      // 自動把有日期的報價單分頁同步進月曆 orders 裡
+      // 自動把報價單轉成日曆與【無價格出車料單】
       orders = data
         .filter(s => s.eventDate)
         .map((s, idx) => ({
@@ -635,12 +639,13 @@
           sheetName: s.sheetName,
           eventDate: s.eventDate,
           entryTime: s.sheetName,
-          location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見報價單",
-          contact: "詳見報價單",
+          location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見料單",
+          contact: "詳見料單",
           amount: 0,
           taxNote: "未稅",
           status: "approved",
-          items: []
+          // 這裡直接接 GAS V3 抽出的「無價格」器材明細
+          items: Array.isArray(s.items) ? s.items : []
         }));
 
       const statusEl = document.getElementById("syncStatusText");
@@ -656,7 +661,7 @@
       if (savedId) document.getElementById("empId").value = savedId;
       if (savedPwd) document.getElementById("empPwd").value = savedPwd;
 
-      // 先從手機本地快取秒讀報價單
+      // 先從手機本地快取秒讀
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
@@ -750,23 +755,22 @@
       if (selOrders.length === 0) {
         box.innerHTML = `<b>${selectedDateStr}</b>：目前無排定場次`;
       } else {
-        box.innerHTML = `<b>${selectedDateStr} 場次（共 ${selOrders.length} 場）</b>` + selOrders.map(o => {
+        // 日曆展開的永遠是「無價格出車料單」，外場絕對看不到金額
+        box.innerHTML = `<b>${selectedDateStr} 出車料單（共 ${selOrders.length} 場）</b>` + selOrders.map(o => {
           const isOk = o.status === "approved";
           const itemsHtml = (o.items && o.items.length > 0)
-            ? `<div class="day-items-list"><b>📦 器材明細：</b><br/>` + o.items.map(it => `• ${it.name} × ${it.qty} ${it.unit || ""}`).join("<br/>") + `</div>`
-            : "";
+            ? `<div class="day-items-list"><b>📦 器材明細（無價格）：</b><br/>` + o.items.map(it => `• ${it.name} × ${it.qty} ${it.unit || ""}`).join("<br/>") + `</div>`
+            : `<div class="day-items-list" style="color:#8c5a67;">尚未抓到此場次器材明細（請點出車料單的「同步料單」）</div>`;
           return `
             <div class="day-event-card ${isOk ? '' : 'pending'}">
               <div class="day-event-header">
                 <span>${o.vendor}</span>
-                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '已核准' : '待確認'}</span>
+                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '備料中' : '待確認'}</span>
               </div>
-              <div>⏰ <b>進場：</b>${o.entryTime || o.dateText || '待確認'}</div>
+              <div>⏰ <b>場次：</b>${o.entryTime || o.dateText || '待確認'}</div>
               <div>📍 <b>地點：</b>${o.location || '待補'}</div>
-              <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
-              ${o.amount ? `<div>💰 <b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote || '未稅'}）</div>` : ""}
               ${itemsHtml}
-              <button class="btn btn-pdf" style="margin-top:4px;" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視報價單</button>
+              <button class="btn btn-material" style="margin-top:4px;" onclick="openModal('modalInventory')">開啟出車料單核對</button>
             </div>
           `;
         }).join("");
@@ -970,19 +974,22 @@
               <span class="badge maroon">${o.dispatched ? '已出車' : '備料中'}</span>
             </div>
             <div class="details">
-              ${o.items.map(item => {
-                const current = STOCK_DB[item.name] ?? 0;
-                const ok = current >= item.qty;
-                return `
-                  <div class="item-check">
-                    <div class="item-left">
-                      <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
-                      <span>${item.name} × ${item.qty} ${item.unit}</span>
-                    </div>
-                    <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
-                  </div>
-                `;
-              }).join("")}
+              ${(o.items && o.items.length > 0)
+                ? o.items.map(item => {
+                    const current = STOCK_DB[item.name] ?? 0;
+                    const ok = current >= item.qty;
+                    return `
+                      <div class="item-check">
+                        <div class="item-left">
+                          <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
+                          <span>${item.name} × ${item.qty} ${item.unit || ''}</span>
+                        </div>
+                        <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
+                      </div>
+                    `;
+                  }).join("")
+                : `<div style="color:#8c5a67;text-align:center;padding:6px 0;">此場次尚未抓到器材明細</div>`
+              }
             </div>
           </div>
         `).join("");
@@ -1010,7 +1017,7 @@
       if (statusEl) {
         statusEl.innerText = forceRefresh
           ? "🔄 正在強制重新讀取 Google 雲端硬碟..."
-          : "🔄 正在同步最新報價單...";
+          : "🔄 正在同步最新報價單與料單...";
       }
       try {
         const url = forceRefresh ? `${GAS_API_URL}?refresh=1` : GAS_API_URL;
@@ -1019,7 +1026,7 @@
         if (Array.isArray(data) && data.length > 0) {
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
           applySheetsData(data, new Date().toLocaleTimeString("zh-TW", { hour12: false }));
-          if (showAlert) alert(`同步完成！共讀取 ${vendorList.length} 家廠商、${allSheets.length} 張報價單分頁。`);
+          if (showAlert) alert(`同步完成！共讀取 ${vendorList.length} 家廠商、${allSheets.length} 張分頁與料單。`);
         } else {
           if (statusEl) statusEl.innerText = "⚠️ 連線成功，但目前資料夾內沒有讀到試算表分頁";
         }
