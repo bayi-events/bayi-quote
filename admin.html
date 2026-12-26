@@ -335,20 +335,15 @@
     .btn-clock-out { background: #b91c1c; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
 
     /* 全螢幕報價單檢視頁 */
-   <!-- 全螢幕報價單檢視頁（原版不跑版 + 分頁切換 + PDF 下載） -->
-<div id="fullQuoteModal">
-  <div class="modal-header" style="justify-content:space-between;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
-      <div class="modal-title" id="modalVendorTitle">廠商報價單</div>
-    </div>
-    <a id="downloadPdfBtn" href="#" target="_blank" style="background:#fff;color:#6b1d2f;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;">下載 PDF</a>
-  </div>
-  <div id="sheetTabs" class="sheet-tabs"></div>
-  <div class="modal-body" style="padding:0; background:#e5e5e5;">
-    <iframe id="quoteIframe" style="width:100%; height:100%; border:none; background:#fff;" src=""></iframe>
-  </div>
-</div>*
+    #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
+    .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .modal-title { font-size: 16px; font-weight: bold; }
+    .sheet-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 0; background: #f7f3f4; border-bottom: 2px solid #6b1d2f; }
+    .sheet-tab-btn { padding: 8px 14px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 6px 6px 0 0; background: #e2e8f0; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: bold; }
+    .sheet-tab-btn.active { background: #fff; color: #6b1d2f; border-color: #6b1d2f; }
+    .modal-body { flex: 1; overflow: auto; }
+
     /* 修改密碼彈窗 */
     #pwdModal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
     .pwd-box { background: #ffffff; width: 100%; max-width: 320px; padding: 24px 20px; border-radius: 18px; text-align: center; }
@@ -452,7 +447,7 @@
       </div>
       <div class="modal-sheet-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <span style="font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟報價單</b>。</span>
+          <span style="font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟原版報價單</b>。</span>
           <button class="btn btn-pdf" onclick="loadSheetsFromGAS(true, true)">🔄 強制重新同步</button>
         </div>
         <div class="sync-status" id="syncStatusText">讀取快取中...</div>
@@ -532,15 +527,18 @@
     </div>
   </div>
 
-  <!-- 全螢幕報價單檢視頁 -->
+  <!-- 全螢幕報價單檢視頁（原版不跑版 + 分頁切換 + PDF 下載） -->
   <div id="fullQuoteModal">
-    <div class="modal-header">
-      <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
-      <div class="modal-title" id="modalVendorTitle">廠商報價單</div>
+    <div class="modal-header" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
+        <div class="modal-title" id="modalVendorTitle">廠商報價單</div>
+      </div>
+      <a id="downloadPdfBtn" href="#" target="_blank" style="background:#fff;color:#6b1d2f;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;">下載 PDF</a>
     </div>
     <div id="sheetTabs" class="sheet-tabs"></div>
-    <div class="modal-body">
-      <table id="excelTable" class="excel-table"></table>
+    <div class="modal-body" style="padding:0; background:#e5e5e5;">
+      <iframe id="quoteIframe" style="width:100%; height:100%; border:none; background:#fff;" src=""></iframe>
     </div>
   </div>
 
@@ -560,7 +558,7 @@
   <script>
     // 全新獨立部署的 Google Apps Script 網頁應用程式網址
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
-    const CACHE_KEY = "bayi_sheets_cache_v1";
+    const CACHE_KEY = "bayi_sheets_cache_v2";
 
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
@@ -619,22 +617,24 @@
       const uniqueVendors = [...new Set(data.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
       if (uniqueVendors.length > 0) vendorList = uniqueVendors;
       hasSynced = true;
+
       // 自動把有日期的報價單分頁同步進月曆 orders 裡
-orders = data
-  .filter(s => s.eventDate)
-  .map((s, idx) => ({
-    id: `Q${String(idx + 1).padStart(3, "0")}`,
-    vendor: s.vendor,
-    sheetName: s.sheetName,
-    eventDate: s.eventDate,
-    entryTime: s.sheetName,
-    location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見報價單",
-    contact: "詳見報價單",
-    amount: 0,
-    taxNote: "未稅",
-    status: "approved",
-    items: []
-  }));
+      orders = data
+        .filter(s => s.eventDate)
+        .map((s, idx) => ({
+          id: `Q${String(idx + 1).padStart(3, "0")}`,
+          vendor: s.vendor,
+          sheetName: s.sheetName,
+          eventDate: s.eventDate,
+          entryTime: s.sheetName,
+          location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見報價單",
+          contact: "詳見報價單",
+          amount: 0,
+          taxNote: "未稅",
+          status: "approved",
+          items: []
+        }));
+
       const statusEl = document.getElementById("syncStatusText");
       if (statusEl) {
         statusEl.innerText = `✅ 已同步 ${vendorList.length} 家廠商，共 ${allSheets.length} 張分頁（${sourceLabel}）`;
@@ -759,7 +759,7 @@ orders = data
               <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
               ${o.amount ? `<div>💰 <b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote || '未稅'}）</div>` : ""}
               ${itemsHtml}
-              <button class="btn btn-pdf" style="margin-top:4px;" onclick="openVendorQuote('${o.vendor}')">檢視報價單</button>
+              <button class="btn btn-pdf" style="margin-top:4px;" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視報價單</button>
             </div>
           `;
         }).join("");
@@ -836,35 +836,42 @@ orders = data
         `).join("");
     }
 
-    function openVendorQuote(vendor) {
+    function openVendorQuote(vendor, specificSheetName = "") {
       selectedVendor = vendor;
       const vendorSheets = allSheets.filter(s => s.vendor === vendor);
-      selectedSheetName = vendorSheets[0]?.sheetName || null;
+      if (specificSheetName && vendorSheets.some(s => s.sheetName === specificSheetName)) {
+        selectedSheetName = specificSheetName;
+      } else {
+        selectedSheetName = vendorSheets[0]?.sheetName || null;
+      }
       document.getElementById("modalVendorTitle").innerText = vendor;
       document.getElementById("fullQuoteModal").style.display = "flex";
       renderVendorSheets();
     }
-    function closeQuoteModal() { document.getElementById("fullQuoteModal").style.display = "none"; }
+    function closeQuoteModal() {
+      document.getElementById("fullQuoteModal").style.display = "none";
+      document.getElementById("quoteIframe").src = "about:blank";
+    }
 
-   function renderVendorSheets() {
-  const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
-  document.getElementById("sheetTabs").innerHTML = vendorSheets.map(s =>
-    `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName.replace(/'/g, "\\'")}')">${s.sheetName}</button>`
-  ).join("");
+    function renderVendorSheets() {
+      const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
+      document.getElementById("sheetTabs").innerHTML = vendorSheets.map(s =>
+        `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName.replace(/'/g, "\\'")}')">${s.sheetName}</button>`
+      ).join("");
 
-  const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
-  const iframe = document.getElementById("quoteIframe");
-  const pdfBtn = document.getElementById("downloadPdfBtn");
+      const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
+      const iframe = document.getElementById("quoteIframe");
+      const pdfBtn = document.getElementById("downloadPdfBtn");
 
-  if (currentSheet && currentSheet.embedUrl) {
-    iframe.src = currentSheet.embedUrl;
-    pdfBtn.href = currentSheet.pdfUrl || currentSheet.embedUrl;
-    pdfBtn.style.display = "inline-block";
-  } else {
-    iframe.src = "about:blank";
-    pdfBtn.style.display = "none";
-  }
-}
+      if (currentSheet && currentSheet.embedUrl) {
+        iframe.src = currentSheet.embedUrl;
+        pdfBtn.href = currentSheet.pdfUrl || currentSheet.embedUrl;
+        pdfBtn.style.display = "inline-block";
+      } else {
+        iframe.src = "about:blank";
+        pdfBtn.style.display = "none";
+      }
+    }
     function selectSheet(name) { selectedSheetName = name; renderVendorSheets(); }
 
     function switchSubTab(tab) {
@@ -905,7 +912,7 @@ orders = data
               <div><b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</div>
             </div>
             <div class="actions">
-              <button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視報價單</button>
+              <button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視報價單</button>
               ${o.status === 'pending' ? `<button class="btn btn-approve" onclick="approveOrder('${o.id}')">✅ 核准</button>` : ""}
             </div>
           </div>
@@ -918,7 +925,7 @@ orders = data
       document.getElementById("vendorCountBadge").innerText = vendorList.length;
       document.getElementById("quotesModalCount").innerText = vendorList.length;
       document.getElementById("vendorGrid").innerHTML = filtered.map(v =>
-        `<div class="vendor-card" onclick="openVendorQuote('${v}')">${v}</div>`
+        `<div class="vendor-card" onclick="openVendorQuote('${v.replace(/'/g, "\\'")}')">${v}</div>`
       ).join("");
     }
 
@@ -963,7 +970,7 @@ orders = data
             <td>${o.eventDate}</td>
             <td>${o.vendor}</td>
             <td style="text-align:right;font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
-            <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視</button></td>
+            <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視</button></td>
           </tr>
         `).join("");
     }
@@ -972,7 +979,7 @@ orders = data
       const statusEl = document.getElementById("syncStatusText");
       if (statusEl) {
         statusEl.innerText = forceRefresh
-          ? "🔄 正在強制重新讀取 Google 雲端硬碟（約需 1～3 分鐘，請勿關閉視窗）..."
+          ? "🔄 正在強制重新讀取 Google 雲端硬碟..."
           : "🔄 正在同步最新報價單...";
       }
       try {
