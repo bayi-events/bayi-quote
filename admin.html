@@ -450,4 +450,413 @@
       "星瀚娛樂(瓈國際)-柏勳", "星馬", "時浪設計有限公司", "晉德宮",
       "晉德宮 -客戶報價", "晉德宮 -客戶報價 2", "新店豐哥-道元道場",
       "林立昌-巡天府", "樂視野", "永慶房屋-(陳玉女女士)",
-      "永慶房屋-
+      "永慶房屋-台北市文山區景福街58號", "永慶房屋-東京一會館",
+      "永慶房屋-高峰社區", "永昌-羅哥", "永順整合行銷(曹大哥)", "汎馬",
+      "沐光", "活力四射", "清仔", "潘副總(美帛)", "百聲",
+      "皇廷整合行銷傳播有限公司", "磐石製作有限公司", "艾思樂(阿斌)",
+      "詠淳(小龜)", "賢哥聯盟", "越界", "鑫創", "陳小姐", "音浪",
+      "駿笙", "鴻逸"
+    ];
+
+    let currentUser = null;
+    let currentSection = "review";
+    let currentSubTab = "pending";
+    let selectedVendor = null;
+    let selectedSheetName = null;
+    let clockLogs = JSON.parse(localStorage.getItem("bayi_clock_logs") || "[]");
+
+    // 載入自訂密碼表（儲存在本機 localStorage，預設密碼皆為 0000）
+    let userPasswords = JSON.parse(localStorage.getItem("bayi_user_pwds") || "{}");
+
+    function getUserPassword(empId) {
+      return userPasswords[empId] || "0000";
+    }
+
+    let orders = [
+      {
+        id: "Q-20261225-01",
+        vendor: "鑫創",
+        client: "鑫創",
+        eventDate: "2027-01-15",
+        dateText: "2027/01/15 14:00 進場",
+        location: "桃園市大園區園科路",
+        items: [
+          { name: "3米阿里山帳", qty: 4, unit: "頂" },
+          { name: "會議桌", qty: 8, unit: "張" },
+          { name: "點心椅", qty: 32, unit: "張" },
+          { name: "黑金剛摺疊椅", qty: 10, unit: "張" }
+        ],
+        amount: 21525,
+        taxNote: "含稅",
+        status: "pending",
+        signedAt: "2026/12/25 18:20",
+        approvedBy: "",
+        pdfUrl: "#",
+        dispatched: false
+      },
+      {
+        id: "Q-20261224-03",
+        vendor: "磐石製作有限公司",
+        client: "磐石製作有限公司",
+        eventDate: "2027-01-10",
+        dateText: "2027/01/10 09:00 進場",
+        location: "台北市南港展覽館一館",
+        items: [
+          { name: "圓拱帳", qty: 2, unit: "頂" },
+          { name: "Truss 結構 6x3 米", qty: 1, unit: "座" }
+        ],
+        amount: 48300,
+        taxNote: "含稅",
+        status: "approved",
+        signedAt: "2026/12/24 15:10",
+        approvedBy: "BY001 邱宥瑋",
+        pdfUrl: "#",
+        dispatched: false
+      },
+      {
+        id: "Q-20261222-02",
+        vendor: "永順整合行銷(曹大哥)",
+        client: "永順整合行銷(曹大哥)",
+        eventDate: "2027-01-22",
+        dateText: "2027/01/22 08:00 進場",
+        location: "台北市政府廣場",
+        items: [
+          { name: "3米阿里山帳", qty: 10, unit: "頂" },
+          { name: "伸縮圍欄", qty: 20, unit: "支" }
+        ],
+        amount: 37800,
+        taxNote: "含稅",
+        status: "approved",
+        signedAt: "2026/12/22 11:30",
+        approvedBy: "BY001 邱宥瑋",
+        pdfUrl: "#",
+        dispatched: true
+      }
+    ];
+
+    let allSheets = SYNCED_VENDORS.map(v => ({
+      vendor: v,
+      sheetName: `${v}_報價單`,
+      rows: [
+        ["八毅活動整合 報價單", "", "", "", ""],
+        ["廠商名稱", v, "承辦會計", "吳婉蕙", ""],
+        ["品名規格", "數量", "單位", "單價", "複價"],
+        ["尚未同步真實分頁資料", "-", "-", "-", "-"],
+        ["請在程式碼 GAS_API_URL 填入網址後點「同步 Google Sheets」", "", "", "", ""]
+      ]
+    }));
+
+    // 頁面開啟時自動填入已記憶的員編與密碼
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedId = localStorage.getItem("bayi_saved_id");
+      const savedPwd = localStorage.getItem("bayi_saved_pwd");
+      if (savedId) document.getElementById("empId").value = savedId;
+      if (savedPwd) document.getElementById("empPwd").value = savedPwd;
+    });
+
+    function login() {
+      const id = document.getElementById("empId").value.trim().toUpperCase();
+      const pwd = document.getElementById("empPwd").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+
+      if (!EMPLOYEES[id]) {
+        alert("查無此員工編號，Demo 測試請輸入 BY001、BY002、BY003 或 BY004");
+        return;
+      }
+
+      if (pwd !== getUserPassword(id)) {
+        alert("密碼錯誤！\n如果是第一次登入，預設密碼是 0000");
+        return;
+      }
+
+      // 處理「記住我」
+      if (remember) {
+        localStorage.setItem("bayi_saved_id", id);
+        localStorage.setItem("bayi_saved_pwd", pwd);
+      } else {
+        localStorage.removeItem("bayi_saved_id");
+        localStorage.removeItem("bayi_saved_pwd");
+      }
+
+      currentUser = { id, ...EMPLOYEES[id] };
+      document.getElementById("currentUserText").innerText = `${currentUser.id} ${currentUser.name}`;
+      document.getElementById("clockUserLabel").innerText = `目前登入：${currentUser.id} ${currentUser.name}（${currentUser.role}）`;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      applyRolePermissions();
+      startClock();
+      renderAll();
+    }
+
+    function logout() {
+      location.reload();
+    }
+
+    // 修改密碼功能
+    function openPwdModal() {
+      document.getElementById("newPwd1").value = "";
+      document.getElementById("newPwd2").value = "";
+      document.getElementById("pwdModal").style.display = "flex";
+    }
+    function closePwdModal() {
+      document.getElementById("pwdModal").style.display = "none";
+    }
+    function saveNewPwd() {
+      const p1 = document.getElementById("newPwd1").value.trim();
+      const p2 = document.getElementById("newPwd2").value.trim();
+      if (p1.length < 4) {
+        alert("密碼至少需要 4 碼喔！");
+        return;
+      }
+      if (p1 !== p2) {
+        alert("兩次輸入的密碼不一致，請重新確認。");
+        return;
+      }
+      userPasswords[currentUser.id] = p1;
+      localStorage.setItem("bayi_user_pwds", JSON.stringify(userPasswords));
+      if (localStorage.getItem("bayi_saved_id") === currentUser.id) {
+        localStorage.setItem("bayi_saved_pwd", p1);
+      }
+      alert("密碼修改成功！下次請用新密碼登入。");
+      closePwdModal();
+    }
+
+    // 依員工角色自動隱藏報價單 / 會計 / 審核分頁
+    function applyRolePermissions() {
+      const role = currentUser.role;
+      const isAdmin = (role === "主管" || role === "執行");
+      const isAccountant = (role === "會計");
+
+      document.getElementById("navReview").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("navQuotes").style.display = (isAdmin || isAccountant) ? "flex" : "none";
+      document.getElementById("navAccounting").style.display = (isAdmin || isAccountant) ? "flex" : "none";
+      document.getElementById("navInventory").style.display = "flex";
+
+      if (isAdmin) {
+        switchSection("review");
+      } else if (isAccountant) {
+        switchSection("quotes");
+      } else {
+        switchSection("inventory");
+      }
+    }
+
+    function startClock() {
+      const update = () => {
+        document.getElementById("liveClock").innerText = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function doClock(type) {
+      const time = new Date().toLocaleString("zh-TW", { hour12: false });
+      const addLog = (loc) => {
+        clockLogs.unshift({ time, user: `${currentUser.id} ${currentUser.name}`, type, loc });
+        localStorage.setItem("bayi_clock_logs", JSON.stringify(clockLogs));
+        renderClockLogs();
+        alert(`${type}打卡成功！\n時間：${time}\n位置：${loc}`);
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => addLog(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`),
+          () => addLog("未開啟定位"),
+          { timeout: 4000 }
+        );
+      } else {
+        addLog("瀏覽器不支援定位");
+      }
+    }
+
+    function renderClockLogs() {
+      document.getElementById("clockLogBody").innerHTML = clockLogs.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">尚無打卡紀錄</td></tr>`
+        : clockLogs.map(l => `
+          <tr>
+            <td>${l.time}</td>
+            <td>${l.user}</td>
+            <td><span class="badge ${l.type === '上班' ? 'approved' : 'pending'}">${l.type}</span></td>
+            <td>${l.loc}</td>
+          </tr>
+        `).join("");
+    }
+
+    function switchSection(sec) {
+      currentSection = sec;
+      ["review", "quotes", "inventory", "accounting", "clock"].forEach(s => {
+        const navBtn = document.getElementById("nav" + s.charAt(0).toUpperCase() + s.slice(1));
+        const sectionEl = document.getElementById("section" + s.charAt(0).toUpperCase() + s.slice(1));
+        if (navBtn) {
+          navBtn.className = "nav-btn" + (sec === s ? " active" : "");
+        }
+        if (sectionEl) {
+          sectionEl.style.display = sec === s ? "block" : "none";
+        }
+      });
+      renderAll();
+    }
+
+    function openVendorQuote(vendor) {
+      selectedVendor = vendor;
+      const vendorSheets = allSheets.filter(s => s.vendor === vendor);
+      selectedSheetName = vendorSheets[0]?.sheetName || null;
+      document.getElementById("modalVendorTitle").innerText = vendor;
+      document.getElementById("fullQuoteModal").style.display = "flex";
+      renderVendorSheets();
+    }
+
+    function closeQuoteModal() {
+      document.getElementById("fullQuoteModal").style.display = "none";
+    }
+
+    function renderVendorSheets() {
+      const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
+      const tabsEl = document.getElementById("sheetTabs");
+      tabsEl.innerHTML = vendorSheets.map(s =>
+        `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName}')">${s.sheetName}</button>`
+      ).join("");
+
+      const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
+      const tableEl = document.getElementById("excelTable");
+      if (!currentSheet) {
+        tableEl.innerHTML = `<tr><td>找不到分頁資料</td></tr>`;
+        return;
+      }
+      tableEl.innerHTML = currentSheet.rows.map(row =>
+        `<tr>${row.map(cell => `<td>${cell ?? ""}</td>`).join("")}</tr>`
+      ).join("");
+    }
+
+    function selectSheet(name) {
+      selectedSheetName = name;
+      renderVendorSheets();
+    }
+
+    function switchSubTab(tab) {
+      currentSubTab = tab;
+      document.getElementById("tabPending").className = "tab-btn" + (tab === "pending" ? " active pending" : "");
+      document.getElementById("tabApproved").className = "tab-btn" + (tab === "approved" ? " active approved" : "");
+      renderReviewList();
+    }
+
+    function approveOrder(orderId) {
+      const target = orders.find(o => o.id === orderId);
+      if (target) {
+        target.status = "approved";
+        target.approvedBy = `${currentUser.id} ${currentUser.name}`;
+        renderAll();
+      }
+    }
+
+    function renderReviewList() {
+      const pending = orders.filter(o => o.status === "pending");
+      const approved = orders.filter(o => o.status === "approved");
+      document.getElementById("pendingCount").innerText = pending.length;
+      document.getElementById("approvedCount").innerText = approved.length;
+
+      const list = currentSubTab === "pending" ? pending : approved;
+      document.getElementById("reviewList").innerHTML = list.length === 0
+        ? `<div class="card" style="text-align:center;color:#64748b;border-left-color:#cbd5e1;">目前沒有紀錄</div>`
+        : list.map(o => `
+          <div class="card ${o.status}">
+            <div class="card-top">
+              <strong>${o.id} ｜ ${o.vendor}</strong>
+              <span class="badge ${o.status}">${o.status === 'pending' ? '待核准' : '已核准'}</span>
+            </div>
+            <div class="details">
+              <div><b>進場時間：</b>${o.dateText}</div>
+              <div><b>地點：</b>${o.location}</div>
+              <div><b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</div>
+              ${o.approvedBy ? `<div><b>核准人：</b>${o.approvedBy}</div>` : ""}
+            </div>
+            <div class="actions">
+              <button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視報價單</button>
+              ${o.status === 'pending' ? `<button class="btn btn-approve" onclick="approveOrder('${o.id}')">✅ 核准</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function renderVendors() {
+      const kw = (document.getElementById("vendorSearchInput").value || "").trim();
+      const filtered = SYNCED_VENDORS.filter(v => v.includes(kw));
+      document.getElementById("vendorCountBadge").innerText = SYNCED_VENDORS.length;
+      document.getElementById("vendorGrid").innerHTML = filtered.map(v =>
+        `<div class="vendor-card" onclick="openVendorQuote('${v}')">${v}</div>`
+      ).join("");
+    }
+
+    function renderInventory() {
+      const approved = orders.filter(o => o.status === "approved");
+      document.getElementById("inventoryList").innerHTML = approved.map(o => `
+        <div class="card inventory">
+          <div class="card-top">
+            <strong>${o.vendor}（${o.eventDate}）</strong>
+            <span class="badge maroon">${o.dispatched ? '已出車' : '備料中'}</span>
+          </div>
+          <div class="details">
+            ${o.items.map(item => {
+              const current = STOCK_DB[item.name] ?? 0;
+              const ok = current >= item.qty;
+              return `
+                <div class="item-check">
+                  <div class="item-left">
+                    <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
+                    <span>${item.name} × ${item.qty} ${item.unit}</span>
+                  </div>
+                  <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAccounting() {
+      const approved = orders.filter(o => o.status === "approved");
+      const total = approved.reduce((sum, o) => sum + o.amount, 0);
+      document.getElementById("accTotalJobs").innerText = `${approved.length} 場`;
+      document.getElementById("accTotalAmount").innerText = `NT$ ${total.toLocaleString()}`;
+      document.getElementById("accountingTableBody").innerHTML = approved.map(o => `
+        <tr>
+          <td>${o.eventDate}</td>
+          <td>${o.vendor}</td>
+          <td style="text-align:right;font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
+          <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor}')">檢視</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadSheetsFromGAS() {
+      if (!GAS_API_URL) {
+        alert("請先在程式碼 GAS_API_URL 填入你的 Google Apps Script 網址喔！");
+        return;
+      }
+      try {
+        const res = await fetch(GAS_API_URL);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          allSheets = data;
+          alert("已成功同步 Google Sheets 最新報價單！");
+          renderAll();
+        }
+      } catch (e) {
+        alert("同步失敗，請確認 GAS_API_URL 是否正確且有開放存取。");
+      }
+    }
+
+    function renderAll() {
+      renderReviewList();
+      renderVendors();
+      renderInventory();
+      renderAccounting();
+      renderClockLogs();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
