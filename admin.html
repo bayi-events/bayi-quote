@@ -475,21 +475,21 @@
     </div>
   </div>
 
-  <!-- 彈窗 D：會計總表 -->
+  <!-- 彈窗 D：會計總表（預設統計 2026-12 至今） -->
   <div class="feature-modal" id="modalAccounting" onclick="bgClose(event, 'modalAccounting')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
-        <h3>💰 會計總表</h3>
+        <h3>💰 會計總表（2026 年 12 月至今）</h3>
         <button class="modal-close-btn" onclick="closeModal('modalAccounting')">✕</button>
       </div>
       <div class="modal-sheet-body">
         <div class="summary-bar">
           <div class="stat-box">
-            <div class="label">已核准總場次</div>
+            <div class="label">12 月至今總場次</div>
             <div class="value" id="accTotalJobs">0 場</div>
           </div>
           <div class="stat-box">
-            <div class="label">累計總金額</div>
+            <div class="label">12 月至今累計金額</div>
             <div class="value" id="accTotalAmount">NT$ 0</div>
           </div>
         </div>
@@ -567,9 +567,9 @@
   </div>
 
   <script>
-    // 全新獨立部署的 Google Apps Script 網頁應用程式網址
+    // 全新獨立部署的 Google Apps Script 網頁應用程式網址（搭配 V4）
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
-    const CACHE_KEY = "bayi_sheets_cache_v3";
+    const CACHE_KEY = "bayi_sheets_cache_v4";
 
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
@@ -630,7 +630,7 @@
       if (uniqueVendors.length > 0) vendorList = uniqueVendors;
       hasSynced = true;
 
-      // 自動把報價單轉成日曆與【無價格出車料單】
+      // 自動把報價單轉成日曆與【無價格出車料單】，同時帶入金額給會計總表
       orders = data
         .filter(s => s.eventDate)
         .map((s, idx) => ({
@@ -641,10 +641,9 @@
           entryTime: s.sheetName,
           location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見料單",
           contact: "詳見料單",
-          amount: 0,
+          amount: Number(s.amount) || 0,
           taxNote: "未稅",
           status: "approved",
-          // 這裡直接接 GAS V3 抽出的「無價格」器材明細
           items: Array.isArray(s.items) ? s.items : []
         }));
 
@@ -996,17 +995,22 @@
     }
 
     function renderAccounting() {
-      const approved = orders.filter(o => o.status === "approved");
-      const total = approved.reduce((sum, o) => sum + o.amount, 0);
-      document.getElementById("accTotalJobs").innerText = `${approved.length} 場`;
+      // 只統計 2026 年 12 月至今的報價單
+      const targetMonth = "2026-12";
+      const decOrders = orders
+        .filter(o => o.status === "approved" && o.eventDate && o.eventDate >= `${targetMonth}-01`)
+        .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+
+      const total = decOrders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+      document.getElementById("accTotalJobs").innerText = `${decOrders.length} 場`;
       document.getElementById("accTotalAmount").innerText = `NT$ ${total.toLocaleString()}`;
-      document.getElementById("accountingTableBody").innerHTML = approved.length === 0
-        ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">尚無已核准帳務紀錄</td></tr>`
-        : approved.map(o => `
+      document.getElementById("accountingTableBody").innerHTML = decOrders.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">12 月尚無已核准帳務紀錄</td></tr>`
+        : decOrders.map(o => `
           <tr>
             <td>${o.eventDate}</td>
             <td>${o.vendor}</td>
-            <td style="text-align:right;font-weight:bold;">NT$ ${o.amount.toLocaleString()}</td>
+            <td style="text-align:right;font-weight:bold;">NT$ ${(Number(o.amount) || 0).toLocaleString()}</td>
             <td><button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視</button></td>
           </tr>
         `).join("");
