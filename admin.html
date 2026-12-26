@@ -90,16 +90,6 @@
       transition: transform 0.15s ease;
     }
     .login-submit:active { transform: scale(0.96); }
-    .demo-hint {
-      margin-top: 20px;
-      font-size: 12px;
-      color: #f3dce1;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 12px;
-      border-radius: 12px;
-      text-align: left;
-      line-height: 1.7;
-    }
 
     /* 主後台容器 */
     #mainApp { display: none; max-width: 600px; margin: 0 auto; padding: 0 14px 40px; }
@@ -416,24 +406,17 @@
 </head>
 <body>
 
-  <!-- 1. 登入畫面 -->
+  <!-- 1. 登入畫面（已移除所有員工名單、編號與權限提示） -->
   <div id="loginBox">
     <h2>八毅活動整合</h2>
     <p>營運審核・庫存・會計・打卡 App</p>
-    <input class="login-input" type="text" id="empId" placeholder="請輸入員工編號（例：BY001）" />
-    <input class="login-input" type="password" id="empPwd" placeholder="請輸入密碼（預設：0000）" />
+    <input class="login-input" type="text" id="empId" placeholder="請輸入員工編號" />
+    <input class="login-input" type="password" id="empPwd" placeholder="請輸入密碼" />
     <label class="remember-row">
       <input type="checkbox" id="rememberMe" checked />
       <span>記住我的員編與密碼</span>
     </label>
     <button class="login-submit" onclick="login()">登入系統</button>
-    <div class="demo-hint">
-      <b>員工帳號（預設密碼皆為 0000）：</b><br/>
-      • <b>BY001</b>（邱宥瑋 / 主管）<br/>
-      • <b>BY002</b>（吳婉蕙 / 會計）<br/>
-      • <b>BY003</b>（黎光庭 / 執行）<br/>
-      • <b>BY004</b>（現場人員 / 僅日曆＋庫存＋打卡）
-    </div>
   </div>
 
   <!-- 2. 主畫面 -->
@@ -712,7 +695,7 @@
       const remember = document.getElementById("rememberMe").checked;
 
       if (!EMPLOYEES[id]) return alert("查無此員工編號");
-      if (pwd !== getUserPassword(id)) return alert("密碼錯誤！（預設密碼：0000）");
+      if (pwd !== getUserPassword(id)) return alert("密碼錯誤");
 
       if (remember) {
         localStorage.setItem("bayi_saved_id", id);
