@@ -451,9 +451,9 @@
       <div class="modal-sheet-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <span style="font-size:13px; color:#4a1c27;">點擊廠商直接<b>滿版開啟報價單</b>。</span>
-          <button class="btn btn-pdf" onclick="loadSheetsFromGAS(true)">🔄 重新同步</button>
+          <button class="btn btn-pdf" onclick="loadSheetsFromGAS(true, true)">🔄 強制重新同步</button>
         </div>
-        <div class="sync-status" id="syncStatusText">尚未同步，開啟時將自動從 Google Sheets 讀取...</div>
+        <div class="sync-status" id="syncStatusText">讀取快取中...</div>
         <input type="text" class="vendor-search" id="vendorSearchInput" placeholder="輸入廠商名稱篩選..." oninput="renderVendors()" />
         <div id="vendorGrid" class="vendor-grid"></div>
       </div>
@@ -556,8 +556,10 @@
   </div>
 
   <script>
-    // 已幫你接上你的 Google Apps Script 網頁應用程式網址
-   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
+    // 全新獨立部署的 Google Apps Script 網頁應用程式網址
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
+    const CACHE_KEY = "bayi_sheets_cache_v1";
+
     const EMPLOYEES = {
       "BY001": { name: "邱宥瑋", role: "主管" },
       "BY002": { name: "吳婉蕙", role: "會計" },
@@ -610,11 +612,34 @@
       return userPasswords[empId] || "0000";
     }
 
+    function applySheetsData(data, sourceLabel) {
+      allSheets = data;
+      const uniqueVendors = [...new Set(data.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+      if (uniqueVendors.length > 0) vendorList = uniqueVendors;
+      hasSynced = true;
+      const statusEl = document.getElementById("syncStatusText");
+      if (statusEl) {
+        statusEl.innerText = `✅ 已同步 ${vendorList.length} 家廠商，共 ${allSheets.length} 張分頁（${sourceLabel}）`;
+      }
+      renderAll();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const savedId = localStorage.getItem("bayi_saved_id");
       const savedPwd = localStorage.getItem("bayi_saved_pwd");
       if (savedId) document.getElementById("empId").value = savedId;
       if (savedPwd) document.getElementById("empPwd").value = savedPwd;
+
+      // 先從手機本地快取秒讀報價單
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            applySheetsData(parsed, "本地快取秒開");
+          }
+        }
+      } catch (e) {}
     });
 
     function login() {
@@ -641,8 +666,8 @@
       applyRolePermissions();
       startClock();
       renderAll();
-      // 登入後自動在背景同步報價單
-      loadSheetsFromGAS(false);
+      // 登入後自動在背景向雲端檢查快取並更新
+      loadSheetsFromGAS(false, false);
     }
 
     function logout() { location.reload(); }
@@ -727,7 +752,7 @@
       renderAll();
       document.getElementById(id).classList.add("open");
       if (id === "modalQuotes" && !hasSynced) {
-        loadSheetsFromGAS(false);
+        loadSheetsFromGAS(false, false);
       }
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -916,26 +941,27 @@
         `).join("");
     }
 
-    async function loadSheetsFromGAS(showAlert = false) {
+    async function loadSheetsFromGAS(showAlert = false, forceRefresh = false) {
       const statusEl = document.getElementById("syncStatusText");
-      if (statusEl) statusEl.innerText = "🔄 正在從 Google 雲端硬碟讀取最新報價單...";
+      if (statusEl) {
+        statusEl.innerText = forceRefresh
+          ? "🔄 正在強制重新讀取 Google 雲端硬碟（約需 1～3 分鐘，請勿關閉視窗）..."
+          : "🔄 正在同步最新報價單...";
+      }
       try {
-        const res = await fetch(GAS_API_URL);
+        const url = forceRefresh ? `${GAS_API_URL}?refresh=1` : GAS_API_URL;
+        const res = await fetch(url);
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          allSheets = data;
-          const uniqueVendors = [...new Set(data.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
-          if (uniqueVendors.length > 0) vendorList = uniqueVendors;
-          hasSynced = true;
-          if (statusEl) statusEl.innerText = `✅ 已同步 ${vendorList.length} 家廠商，共 ${allSheets.length} 張報價單分頁`;
-          renderAll();
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+          applySheetsData(data, new Date().toLocaleTimeString("zh-TW", { hour12: false }));
           if (showAlert) alert(`同步完成！共讀取 ${vendorList.length} 家廠商、${allSheets.length} 張報價單分頁。`);
         } else {
           if (statusEl) statusEl.innerText = "⚠️ 連線成功，但目前資料夾內沒有讀到試算表分頁";
         }
       } catch (e) {
-        if (statusEl) statusEl.innerText = "❌ 同步失敗，請確認 GAS 部署權限是否設為「所有人」";
-        if (showAlert) alert("同步失敗，請確認 GAS 部署權限是否設為「所有人」。");
+        if (statusEl) statusEl.innerText = "❌ 同步失敗：" + (e.message || "請確認 GAS 部署權限是否設為「所有人」");
+        if (showAlert) alert("同步失敗：" + (e.message || "請確認 GAS 部署權限是否設為「所有人」。"));
       }
     }
 
