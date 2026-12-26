@@ -335,18 +335,20 @@
     .btn-clock-out { background: #b91c1c; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
 
     /* 全螢幕報價單檢視頁 */
-    #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
-    .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
-    .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
-    .modal-title { font-size: 16px; font-weight: bold; }
-    .sheet-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 0; background: #f7f3f4; border-bottom: 2px solid #6b1d2f; }
-    .sheet-tab-btn { padding: 8px 14px; border: 1px solid #cbd5e1; border-bottom: none; border-radius: 6px 6px 0 0; background: #e2e8f0; cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: bold; }
-    .sheet-tab-btn.active { background: #fff; color: #6b1d2f; border-color: #6b1d2f; }
-    .modal-body { flex: 1; overflow: auto; padding: 10px; }
-    .excel-table { width: 100%; border-collapse: collapse; font-family: "DFKai-SB", "標楷體", serif; font-size: 14px; }
-    .excel-table td { border: 1px solid #000; padding: 6px 8px; white-space: pre-wrap; font-family: "DFKai-SB", "標楷體", serif; }
-    .excel-table tr:first-child td { font-size: 17px; font-weight: bold; text-align: center; background: #f8fafc; }
-
+   <!-- 全螢幕報價單檢視頁（原版不跑版 + 分頁切換 + PDF 下載） -->
+<div id="fullQuoteModal">
+  <div class="modal-header" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn-back" onclick="closeQuoteModal()">← 返回</button>
+      <div class="modal-title" id="modalVendorTitle">廠商報價單</div>
+    </div>
+    <a id="downloadPdfBtn" href="#" target="_blank" style="background:#fff;color:#6b1d2f;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;">下載 PDF</a>
+  </div>
+  <div id="sheetTabs" class="sheet-tabs"></div>
+  <div class="modal-body" style="padding:0; background:#e5e5e5;">
+    <iframe id="quoteIframe" style="width:100%; height:100%; border:none; background:#fff;" src=""></iframe>
+  </div>
+</div>*
     /* 修改密碼彈窗 */
     #pwdModal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
     .pwd-box { background: #ffffff; width: 100%; max-width: 320px; padding: 24px 20px; border-radius: 18px; text-align: center; }
@@ -617,6 +619,22 @@
       const uniqueVendors = [...new Set(data.map(s => s.vendor))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
       if (uniqueVendors.length > 0) vendorList = uniqueVendors;
       hasSynced = true;
+      // 自動把有日期的報價單分頁同步進月曆 orders 裡
+orders = data
+  .filter(s => s.eventDate)
+  .map((s, idx) => ({
+    id: `Q${String(idx + 1).padStart(3, "0")}`,
+    vendor: s.vendor,
+    sheetName: s.sheetName,
+    eventDate: s.eventDate,
+    entryTime: s.sheetName,
+    location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見報價單",
+    contact: "詳見報價單",
+    amount: 0,
+    taxNote: "未稅",
+    status: "approved",
+    items: []
+  }));
       const statusEl = document.getElementById("syncStatusText");
       if (statusEl) {
         statusEl.innerText = `✅ 已同步 ${vendorList.length} 家廠商，共 ${allSheets.length} 張分頁（${sourceLabel}）`;
@@ -828,16 +846,25 @@
     }
     function closeQuoteModal() { document.getElementById("fullQuoteModal").style.display = "none"; }
 
-    function renderVendorSheets() {
-      const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
-      document.getElementById("sheetTabs").innerHTML = vendorSheets.map(s =>
-        `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName}')">${s.sheetName}</button>`
-      ).join("");
-      const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
-      document.getElementById("excelTable").innerHTML = currentSheet
-        ? currentSheet.rows.map(row => `<tr>${row.map(cell => `<td>${cell ?? ""}</td>`).join("")}</tr>`).join("")
-        : `<tr><td style="padding:20px;text-align:center;">${hasSynced ? "此廠商尚無分頁資料" : "資料同步中，請稍候再點開一次..."}</td></tr>`;
-    }
+   function renderVendorSheets() {
+  const vendorSheets = allSheets.filter(s => s.vendor === selectedVendor);
+  document.getElementById("sheetTabs").innerHTML = vendorSheets.map(s =>
+    `<button class="sheet-tab-btn ${s.sheetName === selectedSheetName ? 'active' : ''}" onclick="selectSheet('${s.sheetName.replace(/'/g, "\\'")}')">${s.sheetName}</button>`
+  ).join("");
+
+  const currentSheet = vendorSheets.find(s => s.sheetName === selectedSheetName);
+  const iframe = document.getElementById("quoteIframe");
+  const pdfBtn = document.getElementById("downloadPdfBtn");
+
+  if (currentSheet && currentSheet.embedUrl) {
+    iframe.src = currentSheet.embedUrl;
+    pdfBtn.href = currentSheet.pdfUrl || currentSheet.embedUrl;
+    pdfBtn.style.display = "inline-block";
+  } else {
+    iframe.src = "about:blank";
+    pdfBtn.style.display = "none";
+  }
+}
     function selectSheet(name) { selectedSheetName = name; renderVendorSheets(); }
 
     function switchSubTab(tab) {
