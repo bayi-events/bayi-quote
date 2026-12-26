@@ -94,7 +94,7 @@
     /* 主後台容器 */
     #mainApp { display: none; max-width: 600px; margin: 0 auto; padding: 0 14px 40px; }
 
-    /* 正方形磁貼選單 (3x2，全部一樣大＋互動光影) */
+    /* 正方形磁貼選單 (3x2) */
     .main-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -193,98 +193,47 @@
     .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: #15803d; }
     .cal-dot.pending { background: #d97706; }
     .cal-cell.selected .cal-dot { background: #ffffff; }
+
+    /* 點選日期後下方直接展開的場次內容卡片 */
     .day-detail-box {
       margin-top: 14px;
       padding: 12px;
       background: #faf6f7;
       border-radius: 14px;
-      border: 1px solid #f0e1e4;
+      border: 1px solid #e7d4da;
       font-size: 13px;
+      color: #3a121b;
     }
-
-    /* 右側浮動收放按鈕與側邊抽屜（近期做場） */
-    .drawer-toggle-btn {
-      position: fixed;
-      right: 0;
-      top: 52%;
-      transform: translateY(-50%);
-      background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 14px 0 0 14px;
-      padding: 14px 8px;
-      writing-mode: vertical-rl;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      box-shadow: -4px 4px 16px rgba(82, 19, 34, 0.3);
-      cursor: pointer;
-      z-index: 8000;
-      transition: transform 0.2s ease;
+    .day-event-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      border-left: 4px solid #6b1d2f;
+      box-shadow: 0 2px 8px rgba(82, 19, 34, 0.06);
+      line-height: 1.7;
     }
-    .drawer-toggle-btn:active { transform: translateY(-50%) scale(0.95); }
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 8500;
-    }
-    .drawer-backdrop.open { display: block; }
-    .right-drawer {
-      position: fixed;
-      top: 0;
-      right: -100%;
-      width: 85%;
-      max-width: 340px;
-      height: 100vh;
-      background: #f4eef0;
-      z-index: 8600;
-      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.25);
-      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
-    }
-    .right-drawer.open { right: 0; }
-    .drawer-header {
-      background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
-      color: #ffffff;
-      padding: 16px;
+    .day-event-card.pending { border-left-color: #d97706; }
+    .day-event-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #521322;
     }
-    .drawer-header h3 { margin: 0; font-size: 16px; }
-    .drawer-body { padding: 14px; overflow-y: auto; flex: 1; }
-
-    .cal-card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      box-shadow: 0 4px 12px rgba(82, 19, 34, 0.07);
-      border-left: 5px solid #6b1d2f;
-    }
-    .cal-card.pending-cal { border-left-color: #d97706; }
-    .cal-date-box {
-      min-width: 54px;
-      background: #faf3f5;
-      border: 1px solid #e7d4da;
-      border-radius: 10px;
-      text-align: center;
-      padding: 6px 4px;
-      color: #6b1d2f;
-    }
-    .cal-month { font-size: 11px; font-weight: bold; }
-    .cal-day { font-size: 20px; font-weight: 800; line-height: 1.1; }
-    .cal-info { flex: 1; font-size: 12px; line-height: 1.6; color: #3a121b; }
-    .cal-title { font-size: 14px; font-weight: 800; color: #521322; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
-    .cal-tag { font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: bold; color: #fff; }
+    .cal-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: bold; color: #fff; }
     .cal-tag.ok { background: #15803d; }
     .cal-tag.wait { background: #d97706; }
+    .day-items-list {
+      margin: 6px 0 8px;
+      padding: 8px 10px;
+      background: #faf3f5;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #4a1c27;
+    }
 
     /* 彈出式視窗 (Modal) */
     .feature-modal {
@@ -406,7 +355,7 @@
 </head>
 <body>
 
-  <!-- 1. 登入畫面（已移除所有員工名單、編號與權限提示） -->
+  <!-- 1. 登入畫面 -->
   <div id="loginBox">
     <h2>八毅活動整合</h2>
     <p>營運審核・庫存・會計・打卡 App</p>
@@ -430,7 +379,7 @@
       </div>
     </header>
 
-    <!-- 上方：正方形磁貼選單（點擊皆為彈出式視窗） -->
+    <!-- 上方：正方形磁貼選單 -->
     <div class="main-tabs">
       <button class="nav-btn" id="navReview" onclick="openModal('modalReview')">
         <span class="tile-icon">📋</span>
@@ -458,7 +407,7 @@
       </button>
     </div>
 
-    <!-- 底下主內容：整月月曆 -->
+    <!-- 底下主內容：整月月曆（點日期直接顯示該日場次與完整內容） -->
     <div class="month-cal-card">
       <div class="cal-nav">
         <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
@@ -469,18 +418,7 @@
         <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div class="day-detail-box" id="dayDetailBox">點選日期可查看當日場次</div>
-    </div>
-
-    <!-- 右側浮動收放按鈕（點它才展開「近期做場」抽屜） -->
-    <button class="drawer-toggle-btn" onclick="toggleDrawer(true)">近期場次</button>
-    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
-    <div class="right-drawer" id="rightDrawer">
-      <div class="drawer-header">
-        <h3>📅 近期做場清單 (<span id="calCount">0</span>)</h3>
-        <button class="modal-close-btn" onclick="toggleDrawer(false)">✕</button>
-      </div>
-      <div class="drawer-body" id="calendarList"></div>
+      <div class="day-detail-box" id="dayDetailBox">點選日期可查看當日場次與內容</div>
     </div>
   </div>
 
@@ -728,13 +666,7 @@
       document.getElementById("navInventory").style.display = "flex";
     }
 
-    // 右側「近期做場」抽屜收放
-    function toggleDrawer(open) {
-      document.getElementById("rightDrawer").classList.toggle("open", open);
-      document.getElementById("drawerBackdrop").classList.toggle("open", open);
-    }
-
-    // 整月月曆渲染
+    // 整月月曆渲染（點擊日期直接顯示當日場次與完整內容）
     function changeMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -772,50 +704,33 @@
       }
       document.getElementById("calGrid").innerHTML = html;
 
-      // 當日詳情
+      // 當日詳情（含場次資訊、器材明細、報價單按鈕）
       const selOrders = orders.filter(o => o.eventDate === selectedDateStr);
       const box = document.getElementById("dayDetailBox");
       if (selOrders.length === 0) {
         box.innerHTML = `<b>${selectedDateStr}</b>：目前無排定場次`;
       } else {
-        box.innerHTML = `<b>${selectedDateStr} 場次（${selOrders.length} 場）</b>` + selOrders.map(o => `
-          <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #d9c3c8;">
-            <div><b>${o.vendor}</b>（${o.status === 'approved' ? '已核准' : '待確認'}）</div>
-            <div>⏰ 進場：${o.entryTime || o.dateText || '待確認'}</div>
-            <div>📍 地點：${o.location || '待補'}</div>
-            <div>👤 聯絡人：${o.contact || '待補'}</div>
-          </div>
-        `).join("");
-      }
-    }
-
-    // 右側抽屜：近期做場清單
-    function renderCalendarDrawer() {
-      const sorted = [...orders].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
-      document.getElementById("calCount").innerText = sorted.length;
-      document.getElementById("calendarList").innerHTML = sorted.length === 0
-        ? `<div style="text-align:center;color:#64748b;padding:30px 10px;">目前尚無已排定場次</div>`
-        : sorted.map(o => {
-          const [, mm, dd] = o.eventDate.split("-");
+        box.innerHTML = `<b>${selectedDateStr} 場次（共 ${selOrders.length} 場）</b>` + selOrders.map(o => {
           const isOk = o.status === "approved";
+          const itemsHtml = (o.items && o.items.length > 0)
+            ? `<div class="day-items-list"><b>📦 器材明細：</b><br/>` + o.items.map(it => `• ${it.name} × ${it.qty} ${it.unit || ""}`).join("<br/>") + `</div>`
+            : "";
           return `
-            <div class="cal-card ${isOk ? '' : 'pending-cal'}">
-              <div class="cal-date-box">
-                <div class="cal-month">${parseInt(mm, 10)} 月</div>
-                <div class="cal-day">${dd}</div>
+            <div class="day-event-card ${isOk ? '' : 'pending'}">
+              <div class="day-event-header">
+                <span>${o.vendor}</span>
+                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '已核准' : '待確認'}</span>
               </div>
-              <div class="cal-info">
-                <div class="cal-title">
-                  <span>${o.vendor}</span>
-                  <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '已核准' : '待確認'}</span>
-                </div>
-                <div>⏰ <b>進場：</b>${o.entryTime || '待定'}</div>
-                <div>📍 <b>地點：</b>${o.location || '待補'}</div>
-                <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
-              </div>
+              <div>⏰ <b>進場：</b>${o.entryTime || o.dateText || '待確認'}</div>
+              <div>📍 <b>地點：</b>${o.location || '待補'}</div>
+              <div>👤 <b>聯絡人：</b>${o.contact || '待補'}</div>
+              ${o.amount ? `<div>💰 <b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote || '未稅'}）</div>` : ""}
+              ${itemsHtml}
+              <button class="btn btn-pdf" style="margin-top:4px;" onclick="openVendorQuote('${o.vendor}')">檢視報價單</button>
             </div>
           `;
         }).join("");
+      }
     }
 
     function openModal(id) { renderAll(); document.getElementById(id).classList.add("open"); }
@@ -1021,7 +936,6 @@
 
     function renderAll() {
       renderMonthCalendar();
-      renderCalendarDrawer();
       renderReviewList();
       renderVendors();
       renderInventory();
