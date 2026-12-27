@@ -450,6 +450,7 @@
   </div>
 
   <script>
+    // 連線你原本庫存系統同一個 Firebase（bayi-inventory）
     const firebaseConfig = {
       apiKey: "AIzaSyBNiATgf4yVR5qZ5CEmGClfm22yjq2fBlI",
       authDomain: "bayi-inventory.firebaseapp.com",
@@ -462,12 +463,38 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    // 1. 監聽即時庫存
     let liveInventory = {};
     db.ref('inventory').on('value', snap => {
       liveInventory = snap.val() || {};
       const fbEl = document.getElementById("fbStatusText");
       if (fbEl) fbEl.innerText = `🟢 Firebase 即時庫存已連線（${Object.keys(liveInventory).length} 項器材）`;
       renderInventory();
+    });
+
+    // 2. 監聽客戶在 sign.html 簽完名送出的待審核報價單
+    let pendingOrders = [];
+    db.ref('pending_quotes').on('value', snap => {
+      const val = snap.val() || {};
+      pendingOrders = Object.values(val).map(p => ({
+        id: p.quoteNo || "INQ-NEW",
+        orderKey: `PEND_${p.quoteNo}`,
+        vendor: p.vendor || "未填廠商",
+        sheetName: "",
+        eventDate: (p.dateTime || "").slice(0, 10) || "待確認",
+        dateText: p.dateTime || "待確認",
+        entryTime: p.dateTime || "待確認",
+        location: p.location || "詳見報價單",
+        contact: `${p.contact || ""} ${p.phone || ""}`.trim(),
+        amount: Number(p.grandTotal || p.subTotal || 0),
+        taxNote: p.taxExempt ? "免稅" : "含稅",
+        status: p.status === "approved" ? "approved" : "pending",
+        signature: p.signature || "",
+        signedAt: p.signedAt || "",
+        isFirebasePending: true,
+        items: Array.isArray(p.items) ? p.items : []
+      }));
+      renderReviewList();
     });
 
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
@@ -618,6 +645,16 @@
       localStorage.setItem("bayi_dispatched_ids", JSON.stringify([...dispatchedSet]));
       alert(`✅ 已完成出車扣庫存！已同步寫入八毅庫存系統。`);
       renderInventory();
+    }
+
+    function approveFirebaseOrder(quoteNo) {
+      if (!confirm(`確定要核准報價單 ${quoteNo} 嗎？`)) return;
+      db.ref('pending_quotes/' + quoteNo + '/status').set('approved')
+        .then(() => {
+          alert(`✅ 已核准 ${quoteNo}！`);
+          renderReviewList();
+        })
+        .catch(err => alert("核准失敗：" + err.message));
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -845,17 +882,8 @@
       renderReviewList();
     }
 
-    function approveOrder(orderId) {
-      const target = orders.find(o => o.id === orderId);
-      if (target) {
-        target.status = "approved";
-        target.approvedBy = `${currentUser.id} ${currentUser.name}`;
-        renderAll();
-      }
-    }
-
     function renderReviewList() {
-      const pending = orders.filter(o => o.status === "pending");
+      const pending = pendingOrders.filter(o => o.status === "pending");
       const approved = orders.filter(o => o.status === "approved");
       document.getElementById("pendingCount").innerText = pending.length;
       document.getElementById("approvedCount").innerText = approved.length;
@@ -870,14 +898,18 @@
               <span class="badge ${o.status}">${o.status === 'pending' ? '待核准' : '已核准'}</span>
             </div>
             <div class="details">
-              <div><b>進場時間：</b>${o.dateText || o.entryTime}</div>
+              <div><b>進撤場時間：</b>${o.dateText || o.entryTime}</div>
               <div><b>地點：</b>${o.location}</div>
               <div><b>聯絡人：</b>${o.contact || '待補'}</div>
               <div><b>金額：</b>NT$ ${o.amount.toLocaleString()}（${o.taxNote}）</div>
+              ${o.signedAt ? `<div><b>客戶簽核時間：</b>${o.signedAt}</div>` : ""}
+              ${o.signature ? `<div style="margin-top:6px;"><b>客戶電子簽名：</b><br/><img src="${o.signature}" style="max-height:70px;background:#fff;border:1px solid #d9c3c8;border-radius:6px;padding:4px;"/></div>` : ""}
             </div>
             <div class="actions">
-              <button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視報價單</button>
-              ${o.status === 'pending' ? `<button class="btn btn-approve" onclick="approveOrder('${o.id}')">✅ 核准</button>` : ""}
+              ${o.isFirebasePending
+                ? `<button class="btn btn-approve" onclick="approveFirebaseOrder('${o.id}')">✅ 核准成立</button>`
+                : `<button class="btn btn-pdf" onclick="openVendorQuote('${o.vendor.replace(/'/g, "\\'")}', '${(o.sheetName || '').replace(/'/g, "\\'")}')">檢視報價單</button>`
+              }
             </div>
           </div>
         `).join("");
