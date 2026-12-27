@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <title>八毅活動整合｜營運管理平台</title>
+  <!-- 連線八毅庫存管理系統同一個 Firebase Realtime Database -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #f4eef0; color: #2d0e16; }
@@ -305,6 +308,7 @@
     .btn-approve { background: #15803d; color: #ffffff; }
     .btn-pdf { background: #6b1d2f; color: #ffffff; }
     .btn-material { background: #0f766e; color: #ffffff; }
+    .btn-dispatch { background: #E91E63; color: #ffffff; }
 
     .item-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e5d5d8; }
     .item-check:last-child { border-bottom: none; }
@@ -328,6 +332,7 @@
     .vendor-card { background: #fff; border: 1px solid #e7d8dc; border-radius: 10px; padding: 13px 8px; cursor: pointer; text-align: center; font-weight: bold; font-size: 13px; color: #6b1d2f; }
 
     .sync-status { font-size: 12px; color: #6b1d2f; font-weight: bold; margin-bottom: 8px; }
+    .fb-badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #dcfce7; color: #15803d; font-weight: bold; }
 
     .clock-panel { background: #ffffff; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 12px; }
     .clock-time { font-size: 32px; font-weight: 800; color: #6b1d2f; margin: 8px 0 16px; }
@@ -458,17 +463,20 @@
     </div>
   </div>
 
-  <!-- 彈窗 C：出車料單（外場專用・不含任何價格） -->
+  <!-- 彈窗 C：出車料單（外場專用・不含價格・即時連線 Firebase 庫存） -->
   <div class="feature-modal" id="modalInventory" onclick="bgClose(event, 'modalInventory')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
-        <h3>📦 出車料單與庫存檢查</h3>
+        <h3>📦 出車料單與即時庫存</h3>
         <button class="modal-close-btn" onclick="closeModal('modalInventory')">✕</button>
       </div>
       <div class="modal-sheet-body">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span style="font-size:12px; color:#4a1c27;">僅顯示品項與數量（<b>無價格</b>）｜<span style="color:#15803d;font-weight:bold;">綠＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅＝不足</span></span>
+          <span class="fb-badge" id="fbStatusText">Firebase 庫存連線中...</span>
           <button class="btn btn-material" onclick="loadSheetsFromGAS(true, true)">🔄 同步料單</button>
+        </div>
+        <div style="font-size:12px; color:#4a1c27; margin-bottom:10px;">
+          僅顯示品項與數量（<b>無價格</b>）｜即時讀取八毅庫存系統（<span style="color:#15803d;font-weight:bold;">綠＝充足</span> / <span style="color:#b91c1c;font-weight:bold;">紅＝不足</span>）
         </div>
         <div id="inventoryList"></div>
       </div>
@@ -567,7 +575,29 @@
   </div>
 
   <script>
-    // 全新獨立部署的 Google Apps Script 網頁應用程式網址（搭配 V4）
+    // ✅ 1. 連線八毅庫存管理系統（同一個 Firebase Realtime Database）
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNiATgf4yVR5qZ5CEmGClfm22yjq2fBlI",
+      authDomain: "bayi-inventory.firebaseapp.com",
+      projectId: "bayi-inventory",
+      databaseURL: "https://bayi-inventory-default-rtdb.firebaseio.com",
+      storageBucket: "bayi-inventory.firebasestorage.app",
+      messagingSenderId: "494997600674",
+      appId: "1:494997600674:web:711588fab8d8ae70eb5afb"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 即時同步的倉庫庫存物件
+    let liveInventory = {};
+    db.ref('inventory').on('value', snap => {
+      liveInventory = snap.val() || {};
+      const fbEl = document.getElementById("fbStatusText");
+      if (fbEl) fbEl.innerText = `🟢 Firebase 即時庫存已連線（${Object.keys(liveInventory).length} 項器材）`;
+      renderInventory();
+    });
+
+    // Google Apps Script 網頁應用程式網址（搭配 V4）
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
     const CACHE_KEY = "bayi_sheets_cache_v4";
 
@@ -576,16 +606,6 @@
       "BY002": { name: "吳婉蕙", role: "會計" },
       "BY003": { name: "黎光庭", role: "執行" },
       "BY004": { name: "現場人員", role: "員工" }
-    };
-
-    const STOCK_DB = {
-      "圓拱帳": 1,
-      "Truss 結構 6x3 米": 5,
-      "3米阿里山帳": 20,
-      "伸縮圍欄": 15,
-      "會議桌": 40,
-      "點心椅": 120,
-      "黑金剛摺疊椅": 50
     };
 
     let vendorList = [
@@ -606,6 +626,7 @@
     let orders = [];
     let allSheets = [];
     let hasSynced = false;
+    let dispatchedSet = new Set(JSON.parse(localStorage.getItem("bayi_dispatched_ids") || "[]"));
 
     let currentUser = null;
     let currentSubTab = "pending";
@@ -630,22 +651,26 @@
       if (uniqueVendors.length > 0) vendorList = uniqueVendors;
       hasSynced = true;
 
-      // 自動把報價單轉成日曆與【無價格出車料單】，同時帶入金額給會計總表
       orders = data
         .filter(s => s.eventDate)
-        .map((s, idx) => ({
-          id: `Q${String(idx + 1).padStart(3, "0")}`,
-          vendor: s.vendor,
-          sheetName: s.sheetName,
-          eventDate: s.eventDate,
-          entryTime: s.sheetName,
-          location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見料單",
-          contact: "詳見料單",
-          amount: Number(s.amount) || 0,
-          taxNote: "未稅",
-          status: "approved",
-          items: Array.isArray(s.items) ? s.items : []
-        }));
+        .map((s, idx) => {
+          const orderKey = `${s.vendor}_${s.eventDate}_${s.sheetName}`;
+          return {
+            id: `Q${String(idx + 1).padStart(3, "0")}`,
+            orderKey: orderKey,
+            vendor: s.vendor,
+            sheetName: s.sheetName,
+            eventDate: s.eventDate,
+            entryTime: s.sheetName,
+            location: s.sheetName.replace(/^\d{2,4}[年./-]\d{1,2}[月./-]\d{1,2}[日]?/, "").trim() || "詳見料單",
+            contact: "詳見料單",
+            amount: Number(s.amount) || 0,
+            taxNote: "未稅",
+            status: "approved",
+            dispatched: dispatchedSet.has(orderKey),
+            items: Array.isArray(s.items) ? s.items : []
+          };
+        });
 
       const statusEl = document.getElementById("syncStatusText");
       if (statusEl) {
@@ -654,13 +679,46 @@
       renderAll();
     }
 
+    // ✅ 一鍵出車扣 Firebase 庫存 + 寫入 logs（與庫存 App 完全同步）
+    function dispatchOrder(orderKey) {
+      const o = orders.find(x => x.orderKey === orderKey);
+      if (!o || !o.items || o.items.length === 0) return alert("此場次尚無器材明細可扣除");
+      if (o.dispatched) return alert("這場次已經扣過庫存了喔！");
+
+      let confirmMsg = `📤 【確認出車扣庫存】\n場次：${o.vendor}（${o.eventDate}）\n----------------\n`;
+      o.items.forEach(it => confirmMsg += `🔹 ${it.name} : -${it.qty} ${it.unit || ''}\n`);
+      confirmMsg += `\n確定要從八毅庫存系統扣除嗎？`;
+
+      if (!confirm(confirmMsg)) return;
+
+      const userLabel = currentUser ? currentUser.name : "營運系統";
+      o.items.forEach(it => {
+        const delta = -Math.abs(Number(it.qty) || 0);
+        if (delta === 0) return;
+        db.ref('inventory/' + it.name).transaction(c => (c || 0) + delta);
+        db.ref('logs').push({
+          user: userLabel,
+          name: it.name,
+          val: delta,
+          event: `出車料單：${o.vendor} (${o.eventDate})`,
+          date: o.eventDate,
+          time: new Date().toLocaleString()
+        });
+      });
+
+      o.dispatched = true;
+      dispatchedSet.add(orderKey);
+      localStorage.setItem("bayi_dispatched_ids", JSON.stringify([...dispatchedSet]));
+      alert(`✅ 已完成出車扣庫存！已同步寫入八毅庫存系統。`);
+      renderInventory();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const savedId = localStorage.getItem("bayi_saved_id");
       const savedPwd = localStorage.getItem("bayi_saved_pwd");
       if (savedId) document.getElementById("empId").value = savedId;
       if (savedPwd) document.getElementById("empPwd").value = savedPwd;
 
-      // 先從手機本地快取秒讀
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
@@ -754,7 +812,6 @@
       if (selOrders.length === 0) {
         box.innerHTML = `<b>${selectedDateStr}</b>：目前無排定場次`;
       } else {
-        // 日曆展開的永遠是「無價格出車料單」，外場絕對看不到金額
         box.innerHTML = `<b>${selectedDateStr} 出車料單（共 ${selOrders.length} 場）</b>` + selOrders.map(o => {
           const isOk = o.status === "approved";
           const itemsHtml = (o.items && o.items.length > 0)
@@ -764,12 +821,12 @@
             <div class="day-event-card ${isOk ? '' : 'pending'}">
               <div class="day-event-header">
                 <span>${o.vendor}</span>
-                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${isOk ? '備料中' : '待確認'}</span>
+                <span class="cal-tag ${isOk ? 'ok' : 'wait'}">${o.dispatched ? '已出車' : '備料中'}</span>
               </div>
               <div>⏰ <b>場次：</b>${o.entryTime || o.dateText || '待確認'}</div>
               <div>📍 <b>地點：</b>${o.location || '待補'}</div>
               ${itemsHtml}
-              <button class="btn btn-material" style="margin-top:4px;" onclick="openModal('modalInventory')">開啟出車料單核對</button>
+              <button class="btn btn-material" style="margin-top:4px;" onclick="openModal('modalInventory')">開啟出車料單核對 / 扣庫存</button>
             </div>
           `;
         }).join("");
@@ -966,36 +1023,42 @@
       const approved = orders.filter(o => o.status === "approved");
       document.getElementById("inventoryList").innerHTML = approved.length === 0
         ? `<div class="card" style="text-align:center;color:#64748b;border-left-color:#cbd5e1;">目前尚無已核准需備料的場次</div>`
-        : approved.map(o => `
-          <div class="card inventory">
-            <div class="card-top">
-              <strong>${o.vendor}（${o.eventDate}）</strong>
-              <span class="badge maroon">${o.dispatched ? '已出車' : '備料中'}</span>
-            </div>
-            <div class="details">
-              ${(o.items && o.items.length > 0)
-                ? o.items.map(item => {
-                    const current = STOCK_DB[item.name] ?? 0;
-                    const ok = current >= item.qty;
-                    return `
-                      <div class="item-check">
-                        <div class="item-left">
-                          <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
-                          <span>${item.name} × ${item.qty} ${item.unit || ''}</span>
+        : approved.map(o => {
+          const safeKey = (o.orderKey || "").replace(/'/g, "\\'");
+          return `
+            <div class="card inventory">
+              <div class="card-top">
+                <strong>${o.vendor}（${o.eventDate}）</strong>
+                <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? '已出車扣庫存' : '備料中'}</span>
+              </div>
+              <div class="details">
+                ${(o.items && o.items.length > 0)
+                  ? o.items.map(item => {
+                      const current = liveInventory[item.name] ?? 0;
+                      const ok = current >= item.qty;
+                      return `
+                        <div class="item-check">
+                          <div class="item-left">
+                            <input type="checkbox" ${o.dispatched ? 'checked' : ''} />
+                            <span>${item.name} × ${item.qty} ${item.unit || ''}</span>
+                          </div>
+                          <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">即時庫存：${current}</span>
                         </div>
-                        <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
-                      </div>
-                    `;
-                  }).join("")
-                : `<div style="color:#8c5a67;text-align:center;padding:6px 0;">此場次尚未抓到器材明細</div>`
+                      `;
+                    }).join("")
+                  : `<div style="color:#8c5a67;text-align:center;padding:6px 0;">此場次尚未抓到器材明細</div>`
+                }
+              </div>
+              ${(o.items && o.items.length > 0 && !o.dispatched)
+                ? `<div class="actions"><button class="btn btn-dispatch" onclick="dispatchOrder('${safeKey}')">📤 確認出車（自動扣庫存）</button></div>`
+                : ``
               }
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
     }
 
     function renderAccounting() {
-      // 只統計 2026 年 12 月至今的報價單
       const targetMonth = "2026-12";
       const decOrders = orders
         .filter(o => o.status === "approved" && o.eventDate && o.eventDate >= `${targetMonth}-01`)
