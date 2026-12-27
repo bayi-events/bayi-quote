@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>八毅活動整合｜報價單預覽與確認</title>
+  <!-- 連線八毅同一個 Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #e8e3e3;
+      color: #1f2937;
+      font-family: "DFKai-SB", "BiauKai", "標楷體", "Microsoft JhengHei", serif;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    }
+    .top-bar {
+      background: linear-gradient(135deg, #4A0404 0%, #6D0C0C 100%);
+      color: #FFD700;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+    .top-bar h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .top-bar span { font-size: 12px; color: #f8e5b2; }
+
+    /* A4 風格報價單預覽區 */
+    .quote-paper { padding: 18px 14px; }
+    .company-title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .doc-subtitle {
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #111;
+      padding-bottom: 6px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .info-full { grid-column: 1 / -1; }
+
+    table.q-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    table.q-table th, table.q-table td {
+      border: 1px solid #333;
+      padding: 6px 6px;
+      vertical-align: middle;
+    }
+    table.q-table th { background: #f3f4f6; text-align: center; font-weight: bold; }
+    .num { text-align: right; white-space: nowrap; }
+    .ctr { text-align: center; white-space: nowrap; }
+
+    .sum-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    table.sum-table {
+      border-collapse: collapse;
+      width: 220px;
+      font-size: 14px;
+    }
+    table.sum-table td {
+      border: 1px solid #333;
+      padding: 5px 10px;
+    }
+    table.sum-table tr.total-row td {
+      font-weight: bold;
+      background: #fffbeb;
+    }
+
+    .sign-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding-top: 8px;
+      border-top: 1px dashed #666;
+      margin-top: 8px;
+    }
+
+    /* 紅綠雙按鈕操作區 */
+    .action-panel {
+      background: #faf6f7;
+      border-top: 2px solid #e5d5d8;
+      padding: 16px 14px;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+    .notice-txt {
+      font-size: 12px;
+      color: #521322;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-green {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-red {
+      background: #b91c1c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 紅色修改選項區 */
+    #modifyBox {
+      display: none;
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    #modifyBox h3 { margin: 0 0 10px; font-size: 14px; color: #991b1b; }
+    .mod-opt {
+      width: 100%;
+      text-align: left;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    /* 綠色簽名板區 */
+    #signBox {
+      display: none;
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    #signBox h3 { margin: 0 0 6px; font-size: 14px; color: #166534; }
+    .sig-hint { font-size: 12px; color: #4b5563; margin-bottom: 8px; }
+    canvas#sigCanvas {
+      width: 100%;
+      height: 180px;
+      border: 2px dashed #4A0404;
+      border-radius: 8px;
+      background: #ffffff;
+      touch-action: none;
+      display: block;
+    }
+    .sig-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-clear {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-submit {
+      background: #4A0404;
+      color: #FFD700;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 送單成功畫面 */
+    #doneBox {
+      display: none;
+      padding: 26px 18px;
+      text-align: center;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+    .done-icon { font-size: 46px; margin-bottom: 8px; }
+    .done-title { font-size: 20px; font-weight: 800; color: #15803d; margin-bottom: 10px; }
+    .done-desc {
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.75;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .btn-line {
+      display: block;
+      width: 100%;
+      background: #06C755;
+      color: #fff;
+      text-decoration: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <h1>八毅活動整合｜預覽報價單</h1>
+      <span id="topQuoteNo">INQ-PREVIEW</span>
+    </div>
+
+    <div id="mainContent">
+      <div class="quote-paper">
+        <div class="company-title">八毅活動整合</div>
+        <div class="doc-subtitle">預覽報價單（待公司核實檔期）</div>
+
+        <div class="info-grid">
+          <div><b>客戶/廠商：</b><span id="qVendor">—</span></div>
+          <div><b>報價單號：</b><span id="qNo">—</span></div>
+          <div><b>聯絡人：</b><span id="qContact">—</span></div>
+          <div><b>聯絡電話：</b><span id="qPhone">—</span></div>
+          <div class="info-full"><b>活動地點：</b><span id="qLocation">—</span></div>
+          <div class="info-full"><b>進撤場時間：</b><span id="qDateTime">—</span></div>
+        </div>
+
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">項次</th>
+              <th>品項 / 規格</th>
+              <th style="width:46px;">數量</th>
+              <th style="width:42px;">單位</th>
+              <th style="width:70px;">單價</th>
+              <th style="width:76px;">複價</th>
+            </tr>
+          </thead>
+          <tbody id="qItemsBody"></tbody>
+        </table>
+
+        <div class="sum-wrap">
+          <table class="sum-table">
+            <tr><td>小計</td><td class="num" id="qSubTotal">0</td></tr>
+            <tr><td>5%稅金</td><td class="num" id="qTax">0</td></tr>
+            <tr class="total-row"><td>總金額</td><td class="num" id="qGrandTotal">0</td></tr>
+          </table>
+        </div>
+
+        <div class="sign-meta">
+          <div>會計：<b>吳婉蕙</b></div>
+          <div>狀態：<b>預覽確認中（尚未正式接單）</b></div>
+        </div>
+      </div>
+
+      <!-- 紅綠雙按鈕 -->
+      <div class="action-panel">
+        <div class="notice-txt">
+          ※ 此份為<b>預覽報價單</b>。確認送出後將由公司團隊核實當日檔期與車輛調度，無誤後由專人回傳正式報價單。
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-green" onclick="openSignBox()">🟢 確認無誤，簽名</button>
+          <button type="button" class="btn-red" onclick="openModifyBox()">🔴 需要修改 / 調整</button>
+        </div>
+
+        <!-- 點紅色：出現三項文字 -->
+        <div id="modifyBox">
+          <h3>請選擇需要調整的項目：</h3>
+          <button type="button" class="mod-opt" onclick="sendModify('1. 調整器材品項或數量')">1. 調整器材品項或數量</button>
+          <button type="button" class="mod-opt" onclick="sendModify('2. 修改進撤場時間或活動地點')">2. 修改進撤場時間或活動地點</button>
+          <button type="button" class="mod-opt" onclick="sendModify('3. 價格或備註需再討論')">3. 價格或備註需再討論</button>
+        </div>
+
+        <!-- 點綠色：手機電子簽名板 -->
+        <div id="signBox">
+          <h3>✍️ 請於下方框內以手指簽名</h3>
+          <div class="sig-hint">簽名送出後將自動進入公司審核排程，並保留檔期核實權。</div>
+          <canvas id="sigCanvas"></canvas>
+          <div class="sig-actions">
+            <button type="button" class="btn-clear" onclick="clearSig()">清除重簽</button>
+            <button type="button" class="btn-submit" onclick="submitSignedQuote()">確認送出簽核</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 送單成功畫面（明確告知待檔期核實） -->
+    <div id="doneBox">
+      <div class="done-icon">✅</div>
+      <div class="done-title">已收到您的確認，送單成功！</div>
+      <div class="done-desc" id="doneDesc"></div>
+      <a class="btn-line" id="backLineBtn" href="#" target="_blank">返回八毅 LINE 官方帳號</a>
+    </div>
+  </div>
+
+  <script>
+    const LINE_OA_ID = "@998cnhao";
+
+    // 連線八毅 Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyBNiATgf4yVR5qZ5CEmGClfm22yjq2fBlI",
+      authDomain: "bayi-inventory.firebaseapp.com",
+      projectId: "bayi-inventory",
+      databaseURL: "https://bayi-inventory-default-rtdb.firebaseio.com",
+      storageBucket: "bayi-inventory.firebasestorage.app",
+      messagingSenderId: "494997600674",
+      appId: "1:494997600674:web:711588fab8d8ae70eb5afb"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 預設範例資料（正式串接時可由 URL ?id=XXX 從 Firebase 讀取）
+    let quoteData = {
+      quoteNo: "INQ-1151227-01",
+      vendor: "磐石製作有限公司",
+      contact: "林先生",
+      phone: "0912-345-678",
+      location: "台北市大安區新生南路二段1號(大安森林公園)",
+      dateTime: "進場 12/28 08:00 / 撤場 12/29 20:00",
+      taxExempt: false,
+      items: [
+        { name: "3米阿里山帳(白)", qty: 10, unit: "頂", price: 900 },
+        { name: "會議桌", qty: 20, unit: "張", price: 200 },
+        { name: "點心椅", qty: 60, unit: "張", price: 30 }
+      ]
+    };
+
+    function renderQuote() {
+      document.getElementById("topQuoteNo").innerText = quoteData.quoteNo;
+      document.getElementById("qNo").innerText = quoteData.quoteNo;
+      document.getElementById("qVendor").innerText = quoteData.vendor;
+      document.getElementById("qContact").innerText = quoteData.contact;
+      document.getElementById("qPhone").innerText = quoteData.phone;
+      document.getElementById("qLocation").innerText = quoteData.location;
+      document.getElementById("qDateTime").innerText = quoteData.dateTime;
+
+      let sub = 0;
+      document.getElementById("qItemsBody").innerHTML = quoteData.items.map((it, idx) => {
+        const amt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+        sub += amt;
+        return `
+          <tr>
+            <td class="ctr">${idx + 1}</td>
+            <td>${it.name}</td>
+            <td class="ctr">${it.qty}</td>
+            <td class="ctr">${it.unit}</td>
+            <td class="num">${Number(it.price).toLocaleString()}</td>
+            <td class="num">${amt.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const tax = quoteData.taxExempt ? 0 : Math.round(sub * 0.05);
+      const total = sub + tax;
+      document.getElementById("qSubTotal").innerText = sub.toLocaleString();
+      document.getElementById("qTax").innerText = tax.toLocaleString();
+      document.getElementById("qGrandTotal").innerText = total.toLocaleString();
+      quoteData.subTotal = sub;
+      quoteData.tax = tax;
+      quoteData.grandTotal = total;
+    }
+
+    function openModifyBox() {
+      document.getElementById("signBox").style.display = "none";
+      document.getElementById("modifyBox").style.display = "block";
+    }
+
+    function sendModify(reason) {
+      const msg = `【八毅報價單修改通知】\n單號：${quoteData.quoteNo}\n廠商：${quoteData.vendor}\n需調整項目：${reason}\n\n（請直接於下方補充想調整的內容）`;
+      const oaUrl = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(msg)}`;
+      window.location.href = oaUrl;
+    }
+
+    // 簽名板邏輯
+    let canvas, ctx, drawing = false, hasSigned = false;
+    function initCanvas() {
+      canvas = document.getElementById("sigCanvas");
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx = canvas.getContext("2d");
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#111827";
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      const start = (e) => { e.preventDefault(); drawing = true; hasSigned = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      const end = () => { drawing = false; };
+
+      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+      canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+    }
+
+    function openSignBox() {
+      document.getElementById("modifyBox").style.display = "none";
+      document.getElementById("signBox").style.display = "block";
+      setTimeout(initCanvas, 60);
+    }
+
+    function clearSig() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSigned = false;
+    }
+
+    async function submitSignedQuote() {
+      if (!hasSigned) return alert("請先於框內完成手指簽名喔！");
+      const sigData = canvas.toDataURL("image/png");
+
+      const record = {
+        ...quoteData,
+        status: "pending",
+        signature: sigData,
+        signedAt: new Date().toLocaleString("zh-TW", { hour12: false })
+      };
+
+      try {
+        await db.ref("pending_quotes/" + quoteData.quoteNo).set(record);
+      } catch (e) {
+        console.warn("Firebase write error:", e);
+      }
+
+      const replyText =
+        `感謝您的確認！我們已收到您的詢價與確認需求（單號：#${quoteData.quoteNo}）。\n\n` +
+        `本系統目前已完成初步收單，待公司團隊核實當日檔期、車輛調度與現場施工條件無誤後，將由專人為您回傳正式報價單進行最終確認。\n\n` +
+        `若有急件或需臨時調整細節，歡迎隨時於此對話框留言，感謝您的配合！`;
+
+      document.getElementById("mainContent").style.display = "none";
+      document.getElementById("doneDesc").innerText = replyText;
+      document.getElementById("backLineBtn").href =
+        `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(`已簽核預覽報價單：${quoteData.quoteNo}`)}`;
+      document.getElementById("doneBox").style.display = "block";
+    }
+
+    // 支援 URL 參數讀取 Firebase 裡的預覽單：sign.html?id=INQ-xxxx
+    window.addEventListener("DOMContentLoaded", () => {
+      const id = new URLSearchParams(window.location.search).get("id");
+      if (id) {
+        db.ref("preview_quotes/" + id).once("value").then(snap => {
+          if (snap.val()) {
+            quoteData = snap.val();
+            renderQuote();
+          }
+        });
+      }
+      renderQuote();
+    });
+  </script>
+</body>
+</html>
