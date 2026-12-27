@@ -14,7 +14,6 @@
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #f4eef0; color: #2d0e16; }
 
-    /* 頂部標題列 */
     header {
       background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
       color: #ffffff;
@@ -39,11 +38,9 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: bold;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
     .header-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.28); }
 
-    /* 登入畫面 */
     #loginBox {
       max-width: 360px;
       margin: 60px auto;
@@ -51,7 +48,7 @@
       color: #ffffff;
       padding: 36px 26px;
       border-radius: 20px;
-      box-shadow: 0 14px 36px rgba(82, 19, 34, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 36px rgba(82, 19, 34, 0.35);
       text-align: center;
     }
     #loginBox h2 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: 1px; }
@@ -89,15 +86,10 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease;
     }
-    .login-submit:active { transform: scale(0.96); }
 
-    /* 主後台容器 */
     #mainApp { display: none; max-width: 600px; margin: 0 auto; padding: 0 14px 40px; }
 
-    /* 正方形磁貼選單 (3x2) */
     .main-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -119,21 +111,16 @@
       cursor: pointer;
       text-align: center;
       text-decoration: none;
-      box-shadow: 0 6px 14px rgba(82, 19, 34, 0.08), inset 0 1px 0 #ffffff;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+      box-shadow: 0 6px 14px rgba(82, 19, 34, 0.08);
     }
-    .nav-btn .tile-icon { font-size: 28px; line-height: 1; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .nav-btn .tile-icon { font-size: 28px; line-height: 1; }
     .nav-btn .tile-label { font-size: 13px; font-weight: 700; line-height: 1.25; }
-    .nav-btn:active { transform: scale(0.93); box-shadow: 0 2px 6px rgba(82, 19, 34, 0.18); }
-    .nav-btn:active .tile-icon { transform: scale(1.28) translateY(-2px); }
     .nav-btn.inv-link {
       background: linear-gradient(135deg, #138a80 0%, #0b5d56 100%);
       color: #ffffff;
       border-color: #138a80;
-      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.26);
     }
 
-    /* 整月月曆區 */
     .month-cal-card {
       background: #ffffff;
       border-radius: 20px;
@@ -141,54 +128,12 @@
       box-shadow: 0 8px 20px rgba(82, 19, 34, 0.08);
       border: 1px solid #e7d8dc;
     }
-    .cal-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding: 0 4px;
-    }
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 0 4px; }
     .cal-nav-title { font-size: 17px; font-weight: 800; color: #521322; }
-    .cal-nav-btn {
-      background: #faf3f5;
-      color: #6b1d2f;
-      border: 1px solid #e7d4da;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 12px;
-      font-weight: bold;
-      color: #8c5a67;
-      margin-bottom: 8px;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .cal-cell {
-      aspect-ratio: 1 / 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #3a121b;
-      cursor: pointer;
-      position: relative;
-      transition: background 0.15s ease;
-    }
-    .cal-cell:active { background: #f3dce1; }
+    .cal-nav-btn { background: #faf3f5; color: #6b1d2f; border: 1px solid #e7d4da; width: 34px; height: 34px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: bold; color: #8c5a67; margin-bottom: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 700; color: #3a121b; cursor: pointer; }
     .cal-cell.empty { cursor: default; }
     .cal-cell.today { background: #faf0f3; border: 2px solid #6b1d2f; color: #6b1d2f; }
     .cal-cell.selected { background: #6b1d2f; color: #ffffff; }
@@ -197,96 +142,21 @@
     .cal-dot.pending { background: #d97706; }
     .cal-cell.selected .cal-dot { background: #ffffff; }
 
-    /* 點選日期後下方直接展開的料單卡片（不含價格） */
-    .day-detail-box {
-      margin-top: 14px;
-      padding: 12px;
-      background: #faf6f7;
-      border-radius: 14px;
-      border: 1px solid #e7d4da;
-      font-size: 13px;
-      color: #3a121b;
-    }
-    .day-event-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      border-left: 4px solid #6b1d2f;
-      box-shadow: 0 2px 8px rgba(82, 19, 34, 0.06);
-      line-height: 1.7;
-    }
+    .day-detail-box { margin-top: 14px; padding: 12px; background: #faf6f7; border-radius: 14px; border: 1px solid #e7d4da; font-size: 13px; color: #3a121b; }
+    .day-event-card { background: #ffffff; border-radius: 12px; padding: 12px; margin-top: 10px; border-left: 4px solid #6b1d2f; box-shadow: 0 2px 8px rgba(82, 19, 34, 0.06); line-height: 1.7; }
     .day-event-card.pending { border-left-color: #d97706; }
-    .day-event-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #521322;
-    }
+    .day-event-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 15px; font-weight: 800; color: #521322; }
     .cal-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: bold; color: #fff; }
     .cal-tag.ok { background: #15803d; }
     .cal-tag.wait { background: #d97706; }
-    .day-items-list {
-      margin: 6px 0 8px;
-      padding: 8px 10px;
-      background: #faf3f5;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #4a1c27;
-    }
+    .day-items-list { margin: 6px 0 8px; padding: 8px 10px; background: #faf3f5; border-radius: 8px; font-size: 12px; color: #4a1c27; }
 
-    /* 彈出式視窗 (Modal) */
-    .feature-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(30, 8, 14, 0.55);
-      backdrop-filter: blur(4px);
-      z-index: 9000;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
+    .feature-modal { display: none; position: fixed; inset: 0; background: rgba(30, 8, 14, 0.55); backdrop-filter: blur(4px); z-index: 9000; align-items: center; justify-content: center; padding: 14px; }
     .feature-modal.open { display: flex; }
-    .modal-sheet {
-      background: #f4eef0;
-      width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-sheet-header {
-      background: linear-gradient(135deg, #7a2136 0%, #521322 100%);
-      color: #ffffff;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .modal-sheet { background: #f4eef0; width: 100%; max-width: 560px; max-height: 88vh; border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35); }
+    .modal-sheet-header { background: linear-gradient(135deg, #7a2136 0%, #521322 100%); color: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     .modal-sheet-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
-    .modal-close-btn {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .modal-close-btn { background: rgba(255, 255, 255, 0.2); color: #ffffff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; }
     .modal-sheet-body { padding: 14px; overflow-y: auto; flex: 1; }
 
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -340,7 +210,6 @@
     .btn-clock-in { background: #15803d; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
     .btn-clock-out { background: #b91c1c; color: #fff; padding: 14px; font-size: 15px; font-weight: bold; border: none; border-radius: 12px; cursor: pointer; }
 
-    /* 全螢幕報價單檢視頁（僅主管/會計/執行可用） */
     #fullQuoteModal { display: none; position: fixed; inset: 0; background: #ffffff; z-index: 9999; flex-direction: column; }
     .modal-header { background: #6b1d2f; color: #ffffff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
     .btn-back { background: #8c273e; color: #fff; border: 1px solid #b5455f; padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
@@ -350,7 +219,6 @@
     .sheet-tab-btn.active { background: #fff; color: #6b1d2f; border-color: #6b1d2f; }
     .modal-body { flex: 1; overflow: auto; }
 
-    /* 修改密碼彈窗 */
     #pwdModal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
     .pwd-box { background: #ffffff; width: 100%; max-width: 320px; padding: 24px 20px; border-radius: 18px; text-align: center; }
     .pwd-box h3 { margin: 0 0 14px; color: #521322; }
@@ -360,7 +228,6 @@
 </head>
 <body>
 
-  <!-- 1. 登入畫面 -->
   <div id="loginBox">
     <h2>八毅活動整合</h2>
     <p>營運審核・庫存・會計・打卡 App</p>
@@ -373,7 +240,6 @@
     <button class="login-submit" onclick="login()">登入系統</button>
   </div>
 
-  <!-- 2. 主畫面 -->
   <div id="mainApp">
     <header>
       <h1>八毅活動整合｜管理 App</h1>
@@ -384,7 +250,6 @@
       </div>
     </header>
 
-    <!-- 上方：正方形磁貼選單 -->
     <div class="main-tabs">
       <button class="nav-btn" id="navReview" onclick="openModal('modalReview')">
         <span class="tile-icon">📋</span>
@@ -412,7 +277,6 @@
       </button>
     </div>
 
-    <!-- 底下主內容：整月月曆（點日期直接顯示該日【無價格】出車料單） -->
     <div class="month-cal-card">
       <div class="cal-nav">
         <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
@@ -463,7 +327,7 @@
     </div>
   </div>
 
-  <!-- 彈窗 C：出車料單（外場專用・不含價格・即時連線 Firebase 庫存） -->
+  <!-- 彈窗 C：出車料單（即時連線 Firebase 庫存） -->
   <div class="feature-modal" id="modalInventory" onclick="bgClose(event, 'modalInventory')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
@@ -483,7 +347,18 @@
     </div>
   </div>
 
-  <!-- 彈窗 D：會計總表（預設統計 2026-12 至今） -->
+  <!-- 完整料單檢視彈窗（無價格・含聯絡人/時間/地點） -->
+  <div class="feature-modal" id="modalFullMaterial" onclick="bgClose(event, 'modalFullMaterial')">
+    <div class="modal-sheet">
+      <div class="modal-sheet-header">
+        <h3 id="fmTitle">📄 完整出車料單</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalFullMaterial')">✕</button>
+      </div>
+      <div class="modal-sheet-body" id="fmBody"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 D：會計總表 -->
   <div class="feature-modal" id="modalAccounting" onclick="bgClose(event, 'modalAccounting')">
     <div class="modal-sheet">
       <div class="modal-sheet-header">
@@ -539,7 +414,7 @@
     </div>
   </div>
 
-  <!-- 全螢幕報價單檢視頁（原版不跑版 + 只有上方分頁 + 自由縮放 + PDF 下載） -->
+  <!-- 全螢幕報價單檢視頁 -->
   <div id="fullQuoteModal">
     <div class="modal-header" style="justify-content:space-between;">
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -575,7 +450,6 @@
   </div>
 
   <script>
-    // ✅ 1. 連線八毅庫存管理系統（同一個 Firebase Realtime Database）
     const firebaseConfig = {
       apiKey: "AIzaSyBNiATgf4yVR5qZ5CEmGClfm22yjq2fBlI",
       authDomain: "bayi-inventory.firebaseapp.com",
@@ -588,7 +462,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // 即時同步的倉庫庫存物件
     let liveInventory = {};
     db.ref('inventory').on('value', snap => {
       liveInventory = snap.val() || {};
@@ -597,7 +470,6 @@
       renderInventory();
     });
 
-    // Google Apps Script 網頁應用程式網址（搭配 V4）
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwJAiyzr6J0c9kHcxqCqzu-_Y9nEr_ntEvMgTUh8xbJsFRtjSaoQAafhGJf61l-CgsY/exec";
     const CACHE_KEY = "bayi_sheets_cache_v4";
 
@@ -641,9 +513,7 @@
     let calMonth = today.getMonth();
     let selectedDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
-    function getUserPassword(empId) {
-      return userPasswords[empId] || "0000";
-    }
+    function getUserPassword(empId) { return userPasswords[empId] || "0000"; }
 
     function applySheetsData(data, sourceLabel) {
       allSheets = data;
@@ -679,7 +549,44 @@
       renderAll();
     }
 
-    // ✅ 一鍵出車扣 Firebase 庫存 + 寫入 logs（與庫存 App 完全同步）
+    function openFullMaterial(orderKey) {
+      const o = orders.find(x => x.orderKey === orderKey);
+      if (!o) return;
+      document.getElementById("fmTitle").innerText = `📄 完整料單｜${o.vendor}`;
+      const itemsHtml = (o.items && o.items.length > 0)
+        ? o.items.map(item => {
+            const current = liveInventory[item.name] ?? 0;
+            const ok = current >= item.qty;
+            return `
+              <div class="item-check">
+                <div class="item-left">
+                  <span>• <b>${item.name}</b> × ${item.qty} ${item.unit || ''}</span>
+                </div>
+                <span class="stock-num ${ok ? 'stock-ok' : 'stock-low'}">庫存：${current}</span>
+              </div>
+            `;
+          }).join("")
+        : `<div style="color:#8c5a67;padding:8px 0;">此場次尚未抓到器材明細</div>`;
+
+      document.getElementById("fmBody").innerHTML = `
+        <div class="card inventory" style="margin-bottom:0;">
+          <div class="details" style="font-size:14px;line-height:1.85;">
+            <div><b>🏢 客戶/廠商：</b>${o.vendor}</div>
+            <div><b>📅 活動日期：</b>${o.eventDate}</div>
+            <div><b>⏰ 進場/場次：</b>${o.entryTime || '待確認'}</div>
+            <div><b>📍 活動地點：</b>${o.location || '詳見備註'}</div>
+            <div><b>📞 聯絡資訊：</b>${o.contact || '詳見料單'}</div>
+          </div>
+          <div style="font-weight:bold;color:#521322;margin:10px 0 6px;font-size:14px;">📦 器材明細（無價格）</div>
+          <div class="details">${itemsHtml}</div>
+          <div style="font-size:12px;color:#8c5a67;text-align:center;margin-top:8px;">
+            ※ 此料單僅供外場備料與現場對點使用，不含任何報價金額。
+          </div>
+        </div>
+      `;
+      document.getElementById("modalFullMaterial").classList.add("open");
+    }
+
     function dispatchOrder(orderKey) {
       const o = orders.find(x => x.orderKey === orderKey);
       if (!o || !o.items || o.items.length === 0) return alert("此場次尚無器材明細可扣除");
@@ -723,9 +630,7 @@
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            applySheetsData(parsed, "本地快取秒開");
-          }
+          if (Array.isArray(parsed) && parsed.length > 0) applySheetsData(parsed, "本地快取秒開");
         }
       } catch (e) {}
     });
@@ -777,10 +682,7 @@
       renderMonthCalendar();
     }
 
-    function selectCalDate(dateStr) {
-      selectedDateStr = dateStr;
-      renderMonthCalendar();
-    }
+    function selectCalDate(dateStr) { selectedDateStr = dateStr; renderMonthCalendar(); }
 
     function renderMonthCalendar() {
       document.getElementById("calMonthTitle").innerText = `${calYear} 年 ${calMonth + 1} 月`;
@@ -789,21 +691,14 @@
       const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
       let html = "";
-      for (let i = 0; i < firstDay; i++) {
-        html += `<div class="cal-cell empty"></div>`;
-      }
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dayOrders = orders.filter(o => o.eventDate === dStr);
         const isToday = dStr === todayStr;
         const isSelected = dStr === selectedDateStr;
         const dots = dayOrders.slice(0, 3).map(o => `<span class="cal-dot ${o.status === 'approved' ? '' : 'pending'}"></span>`).join("");
-        html += `
-          <div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalDate('${dStr}')">
-            <span>${d}</span>
-            <div class="cal-dots">${dots}</div>
-          </div>
-        `;
+        html += `<div class="cal-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" onclick="selectCalDate('${dStr}')"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
       }
       document.getElementById("calGrid").innerHTML = html;
 
@@ -814,9 +709,10 @@
       } else {
         box.innerHTML = `<b>${selectedDateStr} 出車料單（共 ${selOrders.length} 場）</b>` + selOrders.map(o => {
           const isOk = o.status === "approved";
+          const safeKey = (o.orderKey || "").replace(/'/g, "\\'");
           const itemsHtml = (o.items && o.items.length > 0)
             ? `<div class="day-items-list"><b>📦 器材明細（無價格）：</b><br/>` + o.items.map(it => `• ${it.name} × ${it.qty} ${it.unit || ""}`).join("<br/>") + `</div>`
-            : `<div class="day-items-list" style="color:#8c5a67;">尚未抓到此場次器材明細（請點出車料單的「同步料單」）</div>`;
+            : `<div class="day-items-list" style="color:#8c5a67;">尚未抓到此場次器材明細</div>`;
           return `
             <div class="day-event-card ${isOk ? '' : 'pending'}">
               <div class="day-event-header">
@@ -826,7 +722,7 @@
               <div>⏰ <b>場次：</b>${o.entryTime || o.dateText || '待確認'}</div>
               <div>📍 <b>地點：</b>${o.location || '待補'}</div>
               ${itemsHtml}
-              <button class="btn btn-material" style="margin-top:4px;" onclick="openModal('modalInventory')">開啟出車料單核對 / 扣庫存</button>
+              <button class="btn btn-material" style="margin-top:4px;" onclick="openFullMaterial('${safeKey}')">📄 查看完整料單</button>
             </div>
           `;
         }).join("");
@@ -836,9 +732,7 @@
     function openModal(id) {
       renderAll();
       document.getElementById(id).classList.add("open");
-      if (id === "modalQuotes" && !hasSynced) {
-        loadSheetsFromGAS(false, false);
-      }
+      if (id === "modalQuotes" && !hasSynced) loadSheetsFromGAS(false, false);
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function bgClose(e, id) { if (e.target.id === id) closeModal(id); }
@@ -856,17 +750,13 @@
       if (p1 !== p2) return alert("兩次輸入的密碼不一致。");
       userPasswords[currentUser.id] = p1;
       localStorage.setItem("bayi_user_pwds", JSON.stringify(userPasswords));
-      if (localStorage.getItem("bayi_saved_id") === currentUser.id) {
-        localStorage.setItem("bayi_saved_pwd", p1);
-      }
+      if (localStorage.getItem("bayi_saved_id") === currentUser.id) localStorage.setItem("bayi_saved_pwd", p1);
       alert("密碼修改成功！");
       closePwdModal();
     }
 
     function startClock() {
-      const update = () => {
-        document.getElementById("liveClock").innerText = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-      };
+      const update = () => { document.getElementById("liveClock").innerText = new Date().toLocaleTimeString("zh-TW", { hour12: false }); };
       update();
       setInterval(update, 1000);
     }
@@ -885,33 +775,22 @@
           () => addLog("未開啟定位"),
           { timeout: 4000 }
         );
-      } else {
-        addLog("瀏覽器不支援定位");
-      }
+      } else addLog("瀏覽器不支援定位");
     }
 
     function renderClockLogs() {
       document.getElementById("clockLogBody").innerHTML = clockLogs.length === 0
         ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">尚無打卡紀錄</td></tr>`
-        : clockLogs.map(l => `
-          <tr>
-            <td>${l.time}</td>
-            <td>${l.user}</td>
-            <td><span class="badge ${l.type === '上班' ? 'approved' : 'pending'}">${l.type}</span></td>
-            <td>${l.loc}</td>
-          </tr>
-        `).join("");
+        : clockLogs.map(l => `<tr><td>${l.time}</td><td>${l.user}</td><td><span class="badge ${l.type === '上班' ? 'approved' : 'pending'}">${l.type}</span></td><td>${l.loc}</td></tr>`).join("");
     }
 
     function fitQuoteToScreen() {
       const area = document.getElementById("quoteScrollArea");
       const box = document.getElementById("quoteZoomBox");
       if (!area || !box) return;
-      const screenW = area.clientWidth || window.innerWidth;
-      currentQuoteScale = Math.min(1, screenW / 900);
+      currentQuoteScale = Math.min(1, (area.clientWidth || window.innerWidth) / 900);
       box.style.transform = `scale(${currentQuoteScale})`;
     }
-
     function setQuoteZoom(delta) {
       const box = document.getElementById("quoteZoomBox");
       if (!box) return;
@@ -922,11 +801,7 @@
     function openVendorQuote(vendor, specificSheetName = "") {
       selectedVendor = vendor;
       const vendorSheets = allSheets.filter(s => s.vendor === vendor);
-      if (specificSheetName && vendorSheets.some(s => s.sheetName === specificSheetName)) {
-        selectedSheetName = specificSheetName;
-      } else {
-        selectedSheetName = vendorSheets[0]?.sheetName || null;
-      }
+      selectedSheetName = (specificSheetName && vendorSheets.some(s => s.sheetName === specificSheetName)) ? specificSheetName : (vendorSheets[0]?.sheetName || null);
       document.getElementById("modalVendorTitle").innerText = vendor;
       document.getElementById("fullQuoteModal").style.display = "flex";
       renderVendorSheets();
@@ -947,8 +822,7 @@
       const pdfBtn = document.getElementById("downloadPdfBtn");
 
       if (currentSheet && currentSheet.fileId) {
-        const cleanUrl = `https://docs.google.com/spreadsheets/d/${currentSheet.fileId}/htmlembed/sheet?gid=${currentSheet.gid}&rm=minimal`;
-        iframe.src = cleanUrl;
+        iframe.src = `https://docs.google.com/spreadsheets/d/${currentSheet.fileId}/htmlembed/sheet?gid=${currentSheet.gid}&rm=minimal`;
         pdfBtn.href = currentSheet.pdfUrl || currentSheet.embedUrl;
         pdfBtn.style.display = "inline-block";
         setTimeout(fitQuoteToScreen, 100);
@@ -1029,7 +903,10 @@
             <div class="card inventory">
               <div class="card-top">
                 <strong>${o.vendor}（${o.eventDate}）</strong>
-                <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? '已出車扣庫存' : '備料中'}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button class="btn" style="background:#faf3f5;color:#6b1d2f;border:1px solid #d9c3c8;padding:4px 9px;font-size:12px;" onclick="openFullMaterial('${safeKey}')">📄 查看完整料單</button>
+                  <span class="badge ${o.dispatched ? 'approved' : 'maroon'}">${o.dispatched ? '已出車扣庫存' : '備料中'}</span>
+                </div>
               </div>
               <div class="details">
                 ${(o.items && o.items.length > 0)
@@ -1081,11 +958,7 @@
 
     async function loadSheetsFromGAS(showAlert = false, forceRefresh = false) {
       const statusEl = document.getElementById("syncStatusText");
-      if (statusEl) {
-        statusEl.innerText = forceRefresh
-          ? "🔄 正在強制重新讀取 Google 雲端硬碟..."
-          : "🔄 正在同步最新報價單與料單...";
-      }
+      if (statusEl) statusEl.innerText = forceRefresh ? "🔄 正在強制重新讀取 Google 雲端硬碟..." : "🔄 正在同步最新報價單與料單...";
       try {
         const url = forceRefresh ? `${GAS_API_URL}?refresh=1` : GAS_API_URL;
         const res = await fetch(url);
@@ -1094,8 +967,8 @@
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
           applySheetsData(data, new Date().toLocaleTimeString("zh-TW", { hour12: false }));
           if (showAlert) alert(`同步完成！共讀取 ${vendorList.length} 家廠商、${allSheets.length} 張分頁與料單。`);
-        } else {
-          if (statusEl) statusEl.innerText = "⚠️ 連線成功，但目前資料夾內沒有讀到試算表分頁";
+        } else if (statusEl) {
+          statusEl.innerText = "⚠️ 連線成功，但目前資料夾內沒有讀到試算表分頁";
         }
       } catch (e) {
         if (statusEl) statusEl.innerText = "❌ 同步失敗：" + (e.message || "請確認 GAS 部署權限是否設為「所有人」");
@@ -1112,9 +985,7 @@
       renderClockLogs();
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
-    }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
   </script>
 </body>
 </html>
